@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'controllers/theme_controller.dart';
 import 'models/word_bank.dart';
@@ -22,6 +23,12 @@ class WordGuessAssistantApp extends ConsumerWidget {
     return MaterialApp(
       title: '猜词助手',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: const [
+        Locale('zh', 'CN'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: themeData,
       home: const HomeScreen(),
     );

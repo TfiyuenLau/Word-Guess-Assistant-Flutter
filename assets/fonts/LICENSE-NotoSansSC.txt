@@ -1,0 +1,7 @@
+Noto Sans SC (Subset)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL).
+
+These subset font files (NotoSansSC-Regular.ttf, NotoSansSC-Bold.ttf) are instantiated
+from NotoSansSC-VF.ttf (wght=400, wght=700) and subsetted to ASCII, Latin-1, common
+punctuation/symbols, GB2312 Simplified Chinese, and project UI characters.
