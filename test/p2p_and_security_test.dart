@@ -445,15 +445,19 @@ void signalingAndRelayTests() {
         },
       );
       final found = Completer<Map<String, dynamic>>();
+      var readyBrokers = 0;
       await client.init(
         probeBrokers: true,
+        onBrokerReady: () => readyBrokers++,
         onReady: (data) {
           if (!found.isCompleted) found.complete(data);
         },
       );
       await _waitFor(
         () =>
-            first.subscriptions.length == 2 && second.subscriptions.length == 2,
+            readyBrokers == 2 &&
+            first.subscriptions.length == 2 &&
+            second.subscriptions.length == 2,
       );
       await _waitFor(() {
         if (found.isCompleted) return true;
