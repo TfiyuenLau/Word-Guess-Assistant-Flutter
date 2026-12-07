@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const String kAppFontFamily = 'NotoSansSC';
+const List<String> kAppFontFamilyFallback = [
+  'NotoSansSC',
+  'Microsoft YaHei UI',
+  'Microsoft YaHei',
+  'PingFang SC',
+  'Hiragino Sans GB',
+  'Noto Sans CJK SC',
+  'Source Han Sans SC',
+  'WenQuanYi Micro Hei',
+  'SimHei',
+  'sans-serif',
+];
+
 enum AppThemeType {
   light,
   night,
@@ -133,6 +147,8 @@ class ThemeNotifier extends StateNotifier<AppThemeType> {
       return ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
+        fontFamily: kAppFontFamily,
+        fontFamilyFallback: kAppFontFamilyFallback,
         scaffoldBackgroundColor: opt.backgroundColor,
         dividerColor: const Color(0xFFE2E8F0),
         colorScheme: scheme,
@@ -251,6 +267,8 @@ class ThemeNotifier extends StateNotifier<AppThemeType> {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: kAppFontFamily,
+      fontFamilyFallback: kAppFontFamilyFallback,
       scaffoldBackgroundColor: opt.backgroundColor,
       colorScheme: scheme,
       appBarTheme: AppBarTheme(

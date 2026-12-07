@@ -1,5 +1,7 @@
 #include "my_application.h"
 
+#include <limits.h>
+#include <unistd.h>
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -55,6 +57,19 @@ static void my_application_activate(GApplication* application) {
   // Default to modern portrait dimensions while allowing free desktop resizing.
   gtk_window_set_default_size(window, 440, 820);
   gtk_window_set_resizable(window, TRUE);
+
+  // Set bundled application window icon if present next to the executable.
+  char exe_path[PATH_MAX] = {0};
+  ssize_t exe_len = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
+  if (exe_len > 0) {
+    exe_path[exe_len] = '\0';
+    g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
+    g_autofree gchar* icon_path =
+        g_build_filename(exe_dir, "data", "app_icon.png", nullptr);
+    if (g_file_test(icon_path, G_FILE_TEST_EXISTS)) {
+      gtk_window_set_icon_from_file(window, icon_path, nullptr);
+    }
+  }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(

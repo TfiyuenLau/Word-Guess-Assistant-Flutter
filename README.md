@@ -1,7 +1,7 @@
 # 猜词助手 (Word Guess Assistant)
 
 <p align="center">
-  <img src="assets/avatars/characters/detective.svg" width="92" height="92" alt="猜词助手 Logo" />
+  <img src="assets/logo/app_logo.svg" width="96" height="96" alt="猜词助手 Logo" />
 </p>
 
 <p align="center">
@@ -26,10 +26,10 @@
   - **本地词库（`assets/word_bank.json`）**：内置 64 组经筛选的中文双词与白板提示，涵盖 `食物`、`家具`、`科技数码`、`自然植物`、`日常生活`、`交通出行`、`文体娱乐`、`文化历史` 8 大分类与两档相似度，完全脱离硬编码、全平台开箱即用。
   - **AIGC 实时生成**：房主控制台支持一键切换至 `AIGC` 模式并输入任意主题词，通过兼容 OpenAI Chat Completions Tool Calling 的接口（默认 `ChatAnywhere` + `deepseek-v4.1-flash-1017`，推荐搭配开源免费项目 [GPT_API_free](https://github.com/chatanywhere/GPT_API_free) 获取免费 API Key）实时生成双词与提示。
 - **全屏即时通讯式对局体验**：房间内采用纯聊天流交互，点击玩家头像即可弹出本地推理标记框，已出局玩家标记 `OUT` 并禁用操作，阶段切换自动弹窗确认，房主通过悬浮控制按钮推进流程。
-- **双模联机架构**：
-  - **4 位房间号（WebRTC P2P）**：全平台（含纯静态 Web）可用，基于公共 EMQX MQTT over WSS（`mqtt` 子协议，内置国际 `broker.emqx.io` / 国内 `broker-cn.emqx.io` 节点自动故障切换）与公共 STUN 服务，免公网 IP 跨网点对点直连。
+- **双模联机架构（含跨局域网对称 NAT 穿透）**：
+  - **4 位房间号（WebRTC 跨网联机）**：全平台（含纯静态 Web）可用，内置 EMQX 国际/国内双节点自动探测与断线重连、多组 STUN 与可选自定义信令/TURN 配置；当跨运营商或 4G/5G 对称 NAT 导致 UDP 打洞受阻时，**自动无缝降级为 WSS/MQTT 房间中继通道**，房内顶栏实时展示 `P2P` / `中继` 连接状态，确保跨局域网 100% 稳定开黑。
   - **纯离线局域网（TCP 直连）**：桌面与移动端基于原生 `dart:io` Socket（4 字节大端帧长前缀 + UTF-8 JSON），输入房主 `IP + 端口` 即可在无外网环境下直连开黑。
-- **15 款矢量 SVG 头像与内置 AI 机器人**：内置 `角色` / `动物` / `赛博` 三大分类共 15 款矢量头像供弹窗挑选；房主控制台支持一键 `+1` / `+3` / `补至8人` 填充 AI 机器人，单人即可跑通完整博弈流程。
+- **18 款重绘矢量 SVG 头像、全平台专属 LOGO 与内嵌中文字体**：内置 `特工角色` / `萌系动物` / `赛博朋克` 三大分类共 **18 款**纯矢量重绘头像（每类 6 款铺满网格），配备全 6 平台专属应用图标，并内置开源 `NotoSansSC`（Regular/Bold）常用中文字体子集与 Windows UTF-8 编译配置，彻底杜绝 Windows 发行版字体缺失与中文乱码；房主控制台支持一键 `+1` / `+3` / `补至8人` 填充 AI 机器人。
 - **权威房主引擎与防作弊脱敏**：统一纯 Dart 博弈引擎与自解析 JSON 协议（免 `protoc` 编译链），房主广播全量快照时自动擦除词对与他人的真实身份，支持断线重连恢复身份与中途加入观战。
 
 ---
@@ -41,19 +41,23 @@
 <table>
   <tr>
     <td align="center">
-      <img src="assets/screenshots/home_mobile.png" width="240" alt="主界面（房间号 / 局域网切换）" /><br />
-      <sub>主界面（房间号 / 局域网切换）</sub>
+      <img src="assets/screenshots/home_mobile.png" width="240" alt="主界面（专属 LOGO / 房间号与局域网切换）" /><br />
+      <sub>主界面（专属 LOGO / 房间号与局域网切换）</sub>
     </td>
     <td align="center">
-      <img src="assets/screenshots/settings_mobile.png" width="240" alt="统一设置中心（主题 + AIGC 接口配置）" /><br />
-      <sub>统一设置中心（主题 + AIGC 接口配置）</sub>
+      <img src="assets/screenshots/avatar_picker_mobile.png" width="240" alt="18 款重绘矢量头像选择器" /><br />
+      <sub>18 款重绘矢量头像选择器</sub>
     </td>
+    <td align="center">
+      <img src="assets/screenshots/settings_mobile.png" width="240" alt="统一设置中心（主题 / AIGC / 跨网联机）" /><br />
+      <sub>统一设置中心（主题 / AIGC / 跨网联机）</sub>
+    </td>
+  </tr>
+  <tr>
     <td align="center">
       <img src="assets/screenshots/host_console_mobile.png" width="240" alt="房主发词控制台（本地词库 / AIGC 双模式）" /><br />
       <sub>房主发词控制台（本地词库 / AIGC 双模式）</sub>
     </td>
-  </tr>
-  <tr>
     <td align="center">
       <img src="assets/screenshots/identity_card_mobile.png" width="240" alt="查看盲盒底牌词语" /><br />
       <sub>查看盲盒底牌词语</sub>
@@ -62,12 +66,12 @@
       <img src="assets/screenshots/room_chat_mobile.png" width="240" alt="全屏 IM 对局与描述发言" /><br />
       <sub>全屏 IM 对局与描述发言</sub>
     </td>
+  </tr>
+  <tr>
     <td align="center">
       <img src="assets/screenshots/player_mark_mobile.png" width="240" alt="点击头像本地推理标记" /><br />
       <sub>点击头像本地推理标记</sub>
     </td>
-  </tr>
-  <tr>
     <td align="center">
       <img src="assets/screenshots/room_voting_mobile.png" width="240" alt="白天匿名投票阶段" /><br />
       <sub>白天匿名投票阶段</sub>
@@ -76,7 +80,6 @@
       <img src="assets/screenshots/settlement_mobile.png" width="240" alt="终局战报与全员身份揭晓" /><br />
       <sub>终局战报与全员身份揭晓</sub>
     </td>
-    <td></td>
   </tr>
 </table>
 
@@ -177,8 +180,10 @@ flowchart TD
     └── release.yml                    # 多平台构建打包与 GitHub Release 自动发布
 
 assets/
-├── avatars/                           # 15 款矢量 SVG 头像（characters / animals / cyber）
-├── screenshots/                       # README 展示用界面与对局截图（不打包进应用体积）
+├── avatars/                           # 18 款重绘矢量 SVG 头像（characters / animals / cyber，每类 6 款）
+├── fonts/                             # 内嵌开源 NotoSansSC (Regular / Bold) 常用中文字体子集
+├── logo/                              # 原创矢量应用主 LOGO（app_logo.svg）
+├── screenshots/                       # README 展示用 9 张移动端 + 3 张桌面端截图（不打包进应用体积）
 └── word_bank.json                     # 64 组 8 分类离线 JSON 双词题库（打包至全平台资源）
 
 lib/
@@ -200,21 +205,21 @@ lib/
 │   │   ├── lan_transport_io.dart      # 原生 TCP 4 字节帧头 Server / Client
 │   │   └── lan_discovery_io.dart      # 原生局域网 UDP 辅助发现模块
 │   └── p2p/
-│       ├── mini_mqtt_client.dart      # 纯 Dart WebSocket MQTT 3.1.1 客户端（mqtt 子协议与 SUBACK 确认）
-│       ├── p2p_signaling.dart         # 4 位房间号信令调度（EMQX 国际/国内故障切换）
-│       └── webrtc_transport.dart      # 基于 flutter_webrtc 的星型拓扑 DataChannel 传输与 ICE 队列
+│       ├── mini_mqtt_client.dart      # 纯 Dart WebSocket MQTT 3.1.1 客户端（mqtt 子协议、SUBACK 确认与断线回调）
+│       ├── p2p_signaling.dart         # 4 位房间号信令调度（EMQX 双节点探测、自动重连与房间中继路由）
+│       └── webrtc_transport.dart      # 基于 flutter_webrtc 的星型 DataChannel、TURN 配置与对称 NAT 自动中继兜底
 ├── controllers/
-│   ├── game_controller.dart           # Riverpod 房间调度中枢（建房/重连/观战/首轮修改与线索重现）
-│   ├── settings_controller.dart       # AIGC 接口地址 / API Key / 模型名称持久化控制器
-│   └── theme_controller.dart          # Material 3 5 套主题管理（默认浅色）与持久化
+│   ├── game_controller.dart           # Riverpod 房间调度中枢（建房/重连/观战/连接状态/首轮修改与线索重现）
+│   ├── settings_controller.dart       # AIGC 接口与跨网联机（自定义信令 / TURN / 中继兜底）持久化控制器
+│   └── theme_controller.dart          # Material 3 5 套主题管理（默认浅色）与全端中文字体回退装配
 └── ui/
     ├── screens/
-    │   ├── home_screen.dart           # 大厅页面（头像昵称、设置入口、规则入口、房间号/局域网模式切换）
-    │   └── room_screen.dart           # 全屏 IM 聊天室对局界面（响应式单/双栏、阶段栏、房主 FAB）
+    │   ├── home_screen.dart           # 大厅页面（应用 LOGO、头像昵称、设置/规则入口、房间号/局域网切换）
+    │   └── room_screen.dart           # 全屏 IM 聊天室对局界面（响应式单/双栏、P2P/中继状态徽章、房主 FAB）
     ├── widgets/
-    │   └── avatar_widget.dart         # 15 款矢量 SVG 头像渲染与 OUT 灰度徽章
+    │   └── avatar_widget.dart         # 18 款重绘矢量 SVG 头像渲染与 OUT 灰度徽章
     └── modals/
-        ├── avatar_picker_dialog.dart  # 分类头像选择弹窗（角色 / 动物 / 赛博）
+        ├── avatar_picker_dialog.dart  # 分类头像选择弹窗（角色 / 动物 / 赛博，每类 6 款）
         ├── blank_guess_dialog.dart    # 白板双词逆袭猜词弹窗
         ├── host_console_dialog.dart   # 房主控制台（本地词库 / AIGC 双模式出题、推进、机器人填充）
         ├── identity_card_dialog.dart  # 个人底牌与词语查看弹窗
@@ -224,7 +229,7 @@ lib/
         ├── player_roster_sheet.dart   # 房间玩家列表与标记状态抽屉
         ├── rule_dialog.dart           # 简洁游戏规则弹窗
         ├── settlement_dialog.dart     # 终局战报全员底牌揭晓弹窗
-        ├── settings_dialog.dart       # 统一设置中心（5 套主题切换 + AIGC 接口配置）
+        ├── settings_dialog.dart       # 统一设置中心（5 套主题 + AIGC 接口 + 跨网联机高级配置）
         └── vote_dialog.dart           # 白天匿名投票弹窗
 
 test/
@@ -232,8 +237,8 @@ test/
 ├── game_engine_test.dart              # 博弈引擎规则、白板逆袭与夜晚自爆脱敏测试
 ├── lan_socket_test.dart               # 原生 TCP 粘包/半包编解码与本地环回测试
 ├── mock_bots_game_flow_test.dart      # AI 机器人增量生成与完整对局闭环测试
-├── p2p_and_security_test.dart         # MQTT 协议包、故障切换与快照防作弊脱敏测试
-├── theme_and_avatar_test.dart         # 默认浅色主题、5 套配色与 15 款 SVG 资源测试
+├── p2p_and_security_test.dart         # MQTT 协议包、双节点探测、TURN/中继兜底与快照防作弊脱敏测试
+├── theme_and_avatar_test.dart         # 默认浅色主题、5 套配色、CJK 字体链与 18 款 SVG 资源测试
 ├── visual_audit_test.dart             # 移动端与桌面端响应式视觉渲染测试
 ├── widget_test.dart                   # 主界面与弹窗交互组件测试
 └── word_bank_and_llm_test.dart        # JSON 词库校验、LlmSettings 持久化与 AIGC Tool Calling 测试
@@ -383,9 +388,9 @@ flutter test
 2. 检查房主设备系统防火墙是否放行了设定的 TCP 端口（默认 `8888`）；
 3. 户外或聚会无路由器时，可由房主开启手机个人热点供他人连接后输入热点分配的局域网 IP，或直接切换至 **4 位房间号（WebRTC P2P）** 模式跨网直连。
 
-### Q3: WebRTC P2P 模式建立房间失败或信令连接超时？
+### Q3: 跨局域网（不同 Wi-Fi / 4G / 5G）联机时打洞失败怎么办？
 
-P2P 模式默认优先连接公共节点 `wss://broker.emqx.io:8084/mqtt`，失败时会自动切换至国内备用节点 `wss://broker-cn.emqx.io:8084/mqtt`；若处于严格限制 WSS 或 UDP 打洞的企业/校园内网，可尝试更换网络环境或在同局域网下使用 **局域网 TCP 直连** 模式。
+P2P 模式默认优先通过 `wss://broker.emqx.io:8084/mqtt` 与国内备用节点 `wss://broker-cn.emqx.io:8084/mqtt` 进行跨节点自动探测与 WebRTC 直连；若双方处于对称 NAT 或严格防火墙导致 UDP 打洞超时，系统会自动切换为 **WSS/MQTT 房间中继通道**（传输层 TLS 加密，房间顶栏显示「中继」徽章），无需公网 IP 即可完成跨网对局。高隐私场景或低延迟需求可在首页 **设置 → 跨网联机（高级）** 中填写自建 WSS 信令节点或 TURN 服务器。
 
 ---
 

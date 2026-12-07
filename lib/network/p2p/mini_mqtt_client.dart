@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class MqttMessage {
@@ -13,13 +14,14 @@ class MqttMessage {
 typedef MqttMessageHandler = void Function(MqttMessage message);
 
 /// 极简零依赖纯 Dart MQTT 3.1.1 over WebSocket 客户端
-/// 专用于 WebRTC P2P 瞬间信令交换（Offer/Answer/ICE）
+/// 用于 WebRTC 信令交换与房间中继。
 class MiniMqttClient {
   final String url;
   final String clientId;
   WebSocketChannel? _channel;
   StreamSubscription? _subscription;
   Timer? _pingTimer;
+  bool _awaitingPing = false;
 
   bool _isConnected = false;
   int _packetId = 1;
@@ -28,11 +30,12 @@ class MiniMqttClient {
   final Map<int, Completer<void>> _pendingSubscribes = {};
   final BytesBuilder _rxBuffer = BytesBuilder(copy: false);
   Completer<void>? _connackCompleter;
+  void Function()? onConnectionLost;
 
   bool get isConnected => _isConnected;
 
   MiniMqttClient(this.url, [String? clientId])
-      : clientId = clientId ?? 'wga_${DateTime.now().millisecondsSinceEpoch}_${(1000 + DateTime.now().microsecond % 9000)}';
+    : clientId = clientId ?? 'wga_${DateTime.now().microsecondsSinceEpoch}';
 
   void onMessage(MqttMessageHandler handler) {
     _handlers.add(handler);
@@ -40,17 +43,20 @@ class MiniMqttClient {
 
   Future<void> connect({Duration timeout = const Duration(seconds: 8)}) async {
     disconnect();
-    _rxBuffer.clear();
-
     final sw = Stopwatch()..start();
+    final channel = WebSocketChannel.connect(
+      Uri.parse(url),
+      protocols: const ['mqtt'],
+    );
+    final connack = Completer<void>();
+    connack.future.ignore();
+    _channel = channel;
+    _connackCompleter = connack;
 
     try {
-      final uri = Uri.parse(url);
-      final channel = WebSocketChannel.connect(uri, protocols: const ['mqtt']);
-      _channel = channel;
-
       _subscription = channel.stream.listen(
         (dynamic rawData) {
+          if (!identical(_channel, channel)) return;
           final Uint8List data;
           if (rawData is Uint8List) {
             data = rawData;
@@ -62,29 +68,16 @@ class MiniMqttClient {
             return;
           }
 
-          _processIncomingBytes(data);
+          _processIncomingBytes(channel, data);
         },
-        onError: (Object err) {
-          final comp = _connackCompleter;
-          if (comp != null && !comp.isCompleted) {
-            comp.completeError(err);
-          }
-          disconnect();
-        },
-        onDone: () {
-          final comp = _connackCompleter;
-          if (comp != null && !comp.isCompleted) {
-            comp.completeError(StateError('信令连接已关闭'));
-          }
-          disconnect();
-        },
-        cancelOnError: false,
+        onError: (Object error) => _connectionLost(channel, error),
+        onDone: () => _connectionLost(channel, StateError('信令连接已关闭')),
       );
 
-      await channel.ready.timeout(
-        timeout,
-        onTimeout: () => throw TimeoutException('连接信令服务器超时'),
-      );
+      await Future.any([
+        channel.ready,
+        connack.future,
+      ]).timeout(timeout, onTimeout: () => throw TimeoutException('连接信令服务器超时'));
 
       if (_channel != channel) {
         throw StateError('信令连接已关闭');
@@ -95,27 +88,29 @@ class MiniMqttClient {
         throw TimeoutException('连接信令服务器超时');
       }
 
-      final connComp = Completer<void>();
-      _connackCompleter = connComp;
-
       // 仅在 WebSocket 握手就绪后发送 CONNECT 报文
       _sendConnect();
 
-      await connComp.future.timeout(
+      await connack.future.timeout(
         remaining,
         onTimeout: () => throw TimeoutException('MQTT 握手超时'),
       );
-    } catch (e) {
-      _connackCompleter?.future.ignore();
-      _connackCompleter = null;
-      disconnect();
+    } catch (_) {
+      if (identical(_channel, channel)) disconnect();
       rethrow;
     } finally {
-      _connackCompleter = null;
+      if (identical(_connackCompleter, connack)) _connackCompleter = null;
     }
   }
 
-  void _processIncomingBytes(Uint8List data) {
+  void _connectionLost(WebSocketChannel channel, Object error) {
+    if (!identical(_channel, channel)) return;
+    final wasConnected = _isConnected;
+    _disconnect(error);
+    if (wasConnected) onConnectionLost?.call();
+  }
+
+  void _processIncomingBytes(WebSocketChannel channel, Uint8List data) {
     if (data.isNotEmpty) {
       _rxBuffer.add(data);
     }
@@ -145,7 +140,7 @@ class MiniMqttClient {
         multiplier *= 128;
         if (lengthBytes >= 4) {
           // 异常报文长度，清空缓冲防止死循环
-          _rxBuffer.clear();
+          _connectionLost(channel, const FormatException('无效的 MQTT 报文长度'));
           return;
         }
       }
@@ -156,39 +151,46 @@ class MiniMqttClient {
         break;
       }
 
-      final content = Uint8List.sublistView(bytes, offset, offset + remainingLength);
+      final content = Uint8List.sublistView(
+        bytes,
+        offset,
+        offset + remainingLength,
+      );
       offset += remainingLength;
 
       // CONNACK (Packet Type 2)
       if (packetType == 2) {
         final comp = _connackCompleter;
-        if (content.length >= 2 && content[1] != 0) {
-          if (comp != null && !comp.isCompleted) {
-            comp.completeError(StateError('MQTT 连接被拒绝 (code: ${content[1]})'));
-          }
-          disconnect();
+        if (content.length != 2 || content[1] != 0) {
+          _connectionLost(channel, StateError('MQTT 连接被拒绝'));
           return;
         }
+        if (comp == null || comp.isCompleted) continue;
         _isConnected = true;
         _startPing();
-        if (comp != null && !comp.isCompleted) {
-          comp.complete();
-        }
+        comp.complete();
       }
       // SUBACK (Packet Type 9)
       else if (packetType == 9) {
-        if (content.length >= 2) {
+        if (content.length >= 3) {
           final pid = (content[0] << 8) | content[1];
           final comp = _pendingSubscribes.remove(pid);
           if (comp != null && !comp.isCompleted) {
-            comp.complete();
+            if (content[2] == 0) {
+              comp.complete();
+            } else {
+              comp.completeError(StateError('MQTT 订阅被拒绝'));
+            }
           }
         }
       }
       // PUBLISH (Packet Type 3)
       else if (packetType == 3) {
         _handlePublish(header, content);
+      } else if (packetType == 13) {
+        _awaitingPing = false;
       }
+      if (!identical(_channel, channel)) return;
     }
 
     _rxBuffer.clear();
@@ -223,13 +225,17 @@ class MiniMqttClient {
   }
 
   Future<void> subscribe(String topic) async {
-    if (_channel == null || !_isConnected) return;
+    final channel = _channel;
+    if (channel == null || !_isConnected) {
+      throw StateError('MQTT 尚未连接');
+    }
 
     _packetId = (_packetId + 1) & 0xffff;
     if (_packetId == 0) _packetId = 1;
     final pid = _packetId;
 
     final completer = Completer<void>();
+    completer.future.ignore();
     _pendingSubscribes[pid] = completer;
 
     final topicBytes = utf8.encode(topic);
@@ -244,30 +250,18 @@ class MiniMqttClient {
 
     final packet = _buildPacket(0x82, varHeaderAndPayload);
     try {
-      _channel?.sink.add(packet);
-    } catch (_) {
-      _pendingSubscribes.remove(pid);
-      if (!completer.isCompleted) {
-        completer.complete();
-      }
-      return completer.future;
-    }
-
-    // 4 秒保护超时
-    Timer(const Duration(seconds: 4), () {
-      if (_pendingSubscribes.containsKey(pid)) {
+      channel.sink.add(packet);
+      await completer.future.timeout(const Duration(seconds: 4));
+    } finally {
+      if (identical(_pendingSubscribes[pid], completer)) {
         _pendingSubscribes.remove(pid);
-        if (!completer.isCompleted) {
-          completer.complete();
-        }
       }
-    });
-
-    return completer.future;
+    }
   }
 
   void publish(String topic, String message) {
-    if (_channel == null || !_isConnected) return;
+    final channel = _channel;
+    if (channel == null || !_isConnected) return;
 
     final topicBytes = utf8.encode(topic);
     final payloadBytes = utf8.encode(message);
@@ -280,11 +274,15 @@ class MiniMqttClient {
 
     final packet = _buildPacket(0x30, content);
     try {
-      _channel?.sink.add(packet);
-    } catch (_) {}
+      channel.sink.add(packet);
+    } catch (error) {
+      _connectionLost(channel, error);
+    }
   }
 
-  void disconnect() {
+  void disconnect() => _disconnect(StateError('连接已断开'), graceful: true);
+
+  void _disconnect(Object error, {bool graceful = false}) {
     _stopPing();
     _rxBuffer.clear();
 
@@ -294,12 +292,11 @@ class MiniMqttClient {
     final connComp = _connackCompleter;
     _connackCompleter = null;
     if (connComp != null && !connComp.isCompleted) {
-      connComp.future.ignore();
-      connComp.completeError(StateError('连接已断开'));
+      connComp.completeError(error);
     }
 
     for (final comp in _pendingSubscribes.values) {
-      if (!comp.isCompleted) comp.complete();
+      if (!comp.isCompleted) comp.completeError(error);
     }
     _pendingSubscribes.clear();
 
@@ -314,7 +311,7 @@ class MiniMqttClient {
     final channel = _channel;
     _channel = null;
     if (channel != null) {
-      if (wasConnected) {
+      if (wasConnected && graceful) {
         try {
           channel.sink.add(Uint8List.fromList([0xe0, 0x00])); // DISCONNECT
         } catch (_) {}
@@ -329,7 +326,8 @@ class MiniMqttClient {
     final clientBytes = utf8.encode(clientId);
     final protoName = utf8.encode('MQTT');
 
-    final varAndPayloadLen = 2 + protoName.length + 1 + 1 + 2 + (2 + clientBytes.length);
+    final varAndPayloadLen =
+        2 + protoName.length + 1 + 1 + 2 + (2 + clientBytes.length);
     final content = Uint8List(varAndPayloadLen);
 
     var offset = 0;
@@ -353,16 +351,25 @@ class MiniMqttClient {
 
   void _startPing() {
     _stopPing();
-    _pingTimer = Timer.periodic(const Duration(seconds: 25), (_) {
-      if (_channel != null && _isConnected) {
+    _pingTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      final channel = _channel;
+      if (channel != null && _isConnected) {
+        if (_awaitingPing) {
+          _connectionLost(channel, TimeoutException('MQTT 心跳超时'));
+          return;
+        }
         try {
-          _channel?.sink.add(Uint8List.fromList([0xc0, 0x00])); // PINGREQ
-        } catch (_) {}
+          _awaitingPing = true;
+          channel.sink.add(Uint8List.fromList([0xc0, 0x00])); // PINGREQ
+        } catch (error) {
+          _connectionLost(channel, error);
+        }
       }
     });
   }
 
   void _stopPing() {
+    _awaitingPing = false;
     _pingTimer?.cancel();
     _pingTimer = null;
   }

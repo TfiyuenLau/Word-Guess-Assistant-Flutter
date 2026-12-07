@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,19 +60,68 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(fallbackNotifier.state, equals(AppThemeType.light));
     });
+
+    test('应用使用 NotoSansSC 及指定的中文字体回退顺序', () {
+      expect(kAppFontFamily, 'NotoSansSC');
+      expect(kAppFontFamilyFallback, [
+        'NotoSansSC',
+        'Microsoft YaHei UI',
+        'Microsoft YaHei',
+        'PingFang SC',
+        'Hiragino Sans GB',
+        'Noto Sans CJK SC',
+        'Source Han Sans SC',
+        'WenQuanYi Micro Hei',
+        'SimHei',
+        'sans-serif',
+      ]);
+    });
+
+    for (final type in AppThemeType.values) {
+      test('${type.name} 的常规及主色文字使用应用字体和回退列表', () {
+        final notifier = ThemeNotifier();
+        addTearDown(notifier.dispose);
+        final theme = notifier.getThemeData(type);
+
+        for (final textTheme in [theme.textTheme, theme.primaryTextTheme]) {
+          for (final style in [
+            textTheme.displayLarge!,
+            textTheme.bodyMedium!,
+            textTheme.labelSmall!,
+          ]) {
+            expect(style.fontFamily, kAppFontFamily);
+            expect(style.fontFamilyFallback, kAppFontFamilyFallback);
+          }
+        }
+      });
+    }
   });
 
   group('Avatar System & SVG Normalization Tests', () {
-    test('内置 15 个精品 SVG 头像完整性验证', () {
-      expect(kBuiltinAvatars.length, equals(15));
+    test('内置 18 个精品 SVG 头像与主 LOGO 完整性验证', () {
+      expect(kBuiltinAvatars.length, equals(18));
 
       final characters = kBuiltinAvatars.where((a) => a.category == '特工角色');
       final animals = kBuiltinAvatars.where((a) => a.category == '萌系动物');
       final cyber = kBuiltinAvatars.where((a) => a.category == '赛博朋克');
 
-      expect(characters.length, equals(5));
-      expect(animals.length, equals(5));
-      expect(cyber.length, equals(5));
+      expect(characters.length, equals(6));
+      expect(animals.length, equals(6));
+      expect(cyber.length, equals(6));
+
+      for (final item in kBuiltinAvatars) {
+        final file = File(item.assetPath);
+        expect(file.existsSync(), isTrue, reason: 'Missing ${item.assetPath}');
+        final svg = file.readAsStringSync();
+        expect(svg, contains('<svg'));
+        expect(svg, isNot(contains('<text')));
+      }
+
+      final logoFile = File('assets/logo/app_logo.svg');
+      expect(logoFile.existsSync(), isTrue);
+      final logoSvg = logoFile.readAsStringSync();
+      expect(logoSvg, contains('<svg'));
+      expect(logoSvg, isNot(contains('<text')));
     });
 
     test('normalizeAvatarPath 兼容旧版及各种路径输入', () {

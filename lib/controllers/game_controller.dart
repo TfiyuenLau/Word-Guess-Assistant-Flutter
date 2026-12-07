@@ -17,6 +17,7 @@ import 'settings_controller.dart';
 class RoomState {
   final Player selfPlayer;
   final String networkMode; // "p2p" | "lan"
+  final String transportLinkMode; // "" | "p2p" | "relay" | "lan"
   final String roomId;
   final bool isHost;
   final bool isInRoom;
@@ -46,6 +47,7 @@ class RoomState {
   const RoomState({
     required this.selfPlayer,
     this.networkMode = 'p2p',
+    this.transportLinkMode = '',
     this.roomId = '',
     this.isHost = false,
     this.isInRoom = false,
@@ -101,6 +103,7 @@ class RoomState {
   RoomState copyWith({
     Player? selfPlayer,
     String? networkMode,
+    String? transportLinkMode,
     String? roomId,
     bool? isHost,
     bool? isInRoom,
@@ -132,6 +135,7 @@ class RoomState {
     return RoomState(
       selfPlayer: selfPlayer ?? this.selfPlayer,
       networkMode: networkMode ?? this.networkMode,
+      transportLinkMode: transportLinkMode ?? this.transportLinkMode,
       roomId: roomId ?? this.roomId,
       isHost: isHost ?? this.isHost,
       isInRoom: isInRoom ?? this.isInRoom,
@@ -168,7 +172,13 @@ class RoomState {
 /// 全局 Riverpod Provider
 final gameControllerProvider =
     StateNotifierProvider<GameController, RoomState>((ref) {
-  return GameController();
+  ref.read(p2pSettingsProvider);
+  return GameController._(() async {
+    try {
+      await SharedPreferences.getInstance();
+    } catch (_) {}
+    return ref.read(p2pSettingsProvider);
+  });
 });
 
 /// 核心控制器
@@ -176,13 +186,19 @@ class GameController extends StateNotifier<RoomState> {
   GameEngine? _hostEngine;
   GameTransport? _transport;
   LanDiscovery? _lanDiscovery;
+  final Future<P2pSettings> Function()? _readP2pSettings;
+  late final Future<void> _profileLoaded;
+  int _roomOperation = 0;
 
   StreamSubscription? _msgSub;
   StreamSubscription? _peerJoinedSub;
   StreamSubscription? _peerLeftSub;
+  StreamSubscription<String>? _transportModeSub;
   StreamSubscription? _lanDiscoverySub;
 
-  GameController()
+  GameController() : this._(null);
+
+  GameController._(this._readP2pSettings)
       : super(RoomState(
           selfPlayer: Player(
             id: 'player_${Random().nextInt(899999) + 100000}',
@@ -190,7 +206,7 @@ class GameController extends StateNotifier<RoomState> {
             avatar: 'characters/detective.svg',
           ),
         )) {
-    _loadSavedProfile();
+    _profileLoaded = _loadSavedProfile();
   }
 
   Future<void> _loadSavedProfile() async {
@@ -238,46 +254,27 @@ class GameController extends StateNotifier<RoomState> {
     required String mode, // "p2p" | "lan"
     String? customRoomId,
     int? port,
+    P2pSettings? p2pSettings,
   }) async {
+    final operation = ++_roomOperation;
     state = state.copyWith(isConnecting: true, errorMessage: null);
 
     try {
-      await leaveRoom();
-      if (!mounted) return;
+      await _leaveRoom(operation, isConnecting: true);
+      await _profileLoaded;
+      if (!mounted || operation != _roomOperation) return;
 
       final roomId = customRoomId?.trim().isNotEmpty == true
           ? customRoomId!.trim()
           : (1000 + Random().nextInt(9000)).toString();
+      final transport = await _createTransport(mode, p2pSettings);
+      if (!mounted || operation != _roomOperation) return;
 
       _hostEngine = GameEngine();
       _hostEngine!.addPlayer(state.selfPlayer);
 
-      if (mode == 'p2p') {
-        _transport = WebRtcP2PTransport(selfId: state.selfPlayer.id);
-        _listenTransport();
-        await _transport!.hostRoom(roomId);
-      } else {
-        _transport = LanTransport(selfId: state.selfPlayer.id);
-        _listenTransport();
-        await _transport!.hostRoom(roomId, port: port ?? 8888);
-
-        // 启动局域网 UDP 探针广播
-        _lanDiscovery = LanDiscovery();
-        await _lanDiscovery!.startAdvertising(
-          roomId: roomId,
-          hostName: state.selfPlayer.name,
-          hostAvatar: state.selfPlayer.avatar,
-          port: port ?? 8888,
-          playerCountGetter: () => _hostEngine?.players.length ?? 1,
-          phaseGetter: () => _hostEngine?.phase.index ?? 0,
-        );
-      }
-
-      if (!mounted) return;
       state = state.copyWith(
         isHost: true,
-        isInRoom: true,
-        isConnecting: false,
         roomId: roomId,
         networkMode: mode,
         currentPhase: GamePhase.preparing,
@@ -298,13 +295,41 @@ class GameController extends StateNotifier<RoomState> {
           ),
         ],
       );
-    } catch (e) {
-      await _cleanupTransport();
-      if (!mounted) return;
+      _transport = transport;
+      _listenTransport();
+      await transport.hostRoom(roomId, port: mode == 'p2p' ? null : port ?? 8888);
+      if (!mounted || operation != _roomOperation) {
+        await transport.disconnect();
+        return;
+      }
+
+      if (mode != 'p2p') {
+        final discovery = LanDiscovery();
+        _lanDiscovery = discovery;
+        await discovery.startAdvertising(
+          roomId: roomId,
+          hostName: state.selfPlayer.name,
+          hostAvatar: state.selfPlayer.avatar,
+          port: port ?? 8888,
+          playerCountGetter: () => _hostEngine?.players.length ?? 1,
+          phaseGetter: () => _hostEngine?.phase.index ?? 0,
+        );
+        if (!mounted || operation != _roomOperation) {
+          discovery.stopAdvertising();
+          return;
+        }
+      }
+
       state = state.copyWith(
-        isHost: false,
-        isInRoom: false,
+        isInRoom: true,
         isConnecting: false,
+        transportLinkMode: _linkMode(transport),
+      );
+    } catch (e) {
+      if (!mounted || operation != _roomOperation) return;
+      await _leaveRoom(operation);
+      if (!mounted || operation != _roomOperation) return;
+      state = state.copyWith(
         errorMessage: '创建房间失败: $e',
       );
     }
@@ -316,16 +341,19 @@ class GameController extends StateNotifier<RoomState> {
     required String roomId,
     String? host,
     int? port,
+    P2pSettings? p2pSettings,
   }) async {
+    final operation = ++_roomOperation;
     state = state.copyWith(isConnecting: true, errorMessage: null);
 
     try {
-      await leaveRoom();
-      if (!mounted) return;
+      await _leaveRoom(operation, isConnecting: true);
+      await _profileLoaded;
+      if (!mounted || operation != _roomOperation) return;
 
-      _transport = mode == 'p2p'
-          ? WebRtcP2PTransport(selfId: state.selfPlayer.id)
-          : LanTransport(selfId: state.selfPlayer.id);
+      final transport = await _createTransport(mode, p2pSettings);
+      if (!mounted || operation != _roomOperation) return;
+      _transport = transport;
 
       // 先初始化客户端状态并挂载传输监听，再发起连接，避免快速本地回环下首帧 syncState 丢失
       state = state.copyWith(
@@ -355,47 +383,55 @@ class GameController extends StateNotifier<RoomState> {
 
       _listenTransport();
 
-      if (mode == 'p2p') {
-        await _transport!.joinRoom(
-          roomId,
-          playerId: state.selfPlayer.id,
-          playerName: state.selfPlayer.name,
-          avatar: state.selfPlayer.avatar,
-        );
-      } else {
-        await _transport!.joinRoom(
-          roomId,
-          host: host,
-          port: port ?? 8888,
-          playerId: state.selfPlayer.id,
-          playerName: state.selfPlayer.name,
-          avatar: state.selfPlayer.avatar,
-        );
-      }
+      await transport.joinRoom(
+        roomId,
+        host: host,
+        port: mode == 'p2p' ? null : port ?? 8888,
+        playerId: state.selfPlayer.id,
+        playerName: state.selfPlayer.name,
+        avatar: state.selfPlayer.avatar,
+      );
 
-      if (!mounted) return;
-      state = state.copyWith(isConnecting: false);
-    } catch (e) {
-      await _cleanupTransport();
-      if (!mounted) return;
+      if (!mounted || operation != _roomOperation) {
+        await transport.disconnect();
+        return;
+      }
       state = state.copyWith(
-        isHost: false,
-        isInRoom: false,
         isConnecting: false,
-        roomId: '',
-        players: const [],
-        chatMessages: const [],
+        transportLinkMode: _linkMode(transport),
+      );
+    } catch (e) {
+      if (!mounted || operation != _roomOperation) return;
+      await _leaveRoom(operation);
+      if (!mounted || operation != _roomOperation) return;
+      state = state.copyWith(
         errorMessage: '加入房间失败: $e',
       );
     }
   }
 
-  Future<void> _cleanupTransport() async {
-    try {
-      await _transport?.disconnect();
-    } catch (_) {}
+  Future<GameTransport> _createTransport(
+    String mode,
+    P2pSettings? settings,
+  ) async {
+    final id = state.selfPlayer.id;
+    if (mode != 'p2p') return LanTransport(selfId: id);
+    final p2p = settings ?? await _readP2pSettings?.call() ?? const P2pSettings();
+    return WebRtcP2PTransport(
+      selfId: id,
+      signalingBrokerUrl: p2p.hasCustomSignaling ? p2p.signalingUrl : null,
+      customIceServers: p2p.buildCustomIceServers(),
+      enableRelayFallback: p2p.enableRelayFallback,
+    );
+  }
 
-    _lanDiscovery?.stopAdvertising();
+  String _linkMode(GameTransport transport) =>
+      transport is WebRtcP2PTransport ? transport.transportLinkMode : 'lan';
+
+  Future<void> _cleanupTransport({GameMessage? leaveMessage}) async {
+    final transport = _transport;
+    _transport = null;
+    _hostEngine = null;
     _lanDiscovery?.dispose();
     _lanDiscovery = null;
 
@@ -405,26 +441,29 @@ class GameController extends StateNotifier<RoomState> {
     _peerJoinedSub = null;
     _peerLeftSub?.cancel();
     _peerLeftSub = null;
+    _transportModeSub?.cancel();
+    _transportModeSub = null;
 
-    _hostEngine = null;
-    _transport = null;
+    if (transport != null) {
+      try {
+        if (leaveMessage != null) await transport.sendToHost(leaveMessage);
+      } catch (_) {}
+      try {
+        await transport.disconnect();
+      } catch (_) {}
+    }
   }
 
   /// 退出房间并释放连接
-  Future<void> leaveRoom() async {
-    if (state.isInRoom && _transport != null) {
-      try {
-        if (!state.isHost) {
-          await _transport!.sendToHost(
-            GameMessage.leave(playerId: state.selfPlayer.id),
-          );
-        }
-      } catch (_) {}
-    }
+  Future<void> leaveRoom() => _leaveRoom(++_roomOperation);
 
-    await _cleanupTransport();
-
-    if (!mounted) return;
+  Future<void> _leaveRoom(int operation, {bool isConnecting = false}) async {
+    await _cleanupTransport(
+      leaveMessage: state.isInRoom && !state.isHost
+          ? GameMessage.leave(playerId: state.selfPlayer.id)
+          : null,
+    );
+    if (!mounted || operation != _roomOperation) return;
     state = state.copyWith(
       selfPlayer: state.selfPlayer.copyWith(
         isAlive: true,
@@ -435,7 +474,9 @@ class GameController extends StateNotifier<RoomState> {
       ),
       isInRoom: false,
       isHost: false,
+      isConnecting: isConnecting,
       roomId: '',
+      transportLinkMode: '',
       currentPhase: GamePhase.preparing,
       currentRound: 1,
       phaseExtraInfo: '',
@@ -457,26 +498,49 @@ class GameController extends StateNotifier<RoomState> {
     _msgSub?.cancel();
     _peerJoinedSub?.cancel();
     _peerLeftSub?.cancel();
+    _transportModeSub?.cancel();
+    final transport = _transport;
 
-    _msgSub = _transport?.onMessage.listen((msg) {
+    _msgSub = transport?.onMessage.listen((msg) {
+      if (!mounted || !identical(_transport, transport)) return;
       _handleInboundMessage(msg);
     });
 
-    _peerJoinedSub = _transport?.onPeerJoined.listen((peerId) {
+    _peerJoinedSub = transport?.onPeerJoined.listen((peerId) {
+      if (!mounted || !identical(_transport, transport)) return;
       // 房主感知到新连接，下发权威快照
       if (state.isHost && _hostEngine != null) {
         _syncHostStateToPeer(peerId);
       }
     });
 
-    _peerLeftSub = _transport?.onPeerLeft.listen((peerId) {
+    _peerLeftSub = transport?.onPeerLeft.listen((peerId) {
+      if (!mounted || !identical(_transport, transport)) return;
       if (state.isHost && _hostEngine != null) {
         if (_hostEngine!.phase == GamePhase.preparing) {
           _hostEngine!.removePlayer(peerId);
           _syncHostStateToAll();
         }
+      } else if (!state.isHost && state.isInRoom) {
+        state = state.copyWith(
+          transportLinkMode: '',
+          chatMessages: [
+            ...state.chatMessages,
+            GameMessage.chat(
+              senderId: 'SYSTEM',
+              text: '与房主的连接已断开，请返回大厅重新加入。',
+              isSystem: true,
+            ),
+          ],
+        );
       }
     });
+    if (transport is WebRtcP2PTransport) {
+      _transportModeSub = transport.onTransportModeChanged.listen((mode) {
+        if (!mounted || !identical(_transport, transport)) return;
+        state = state.copyWith(transportLinkMode: mode);
+      });
+    }
   }
 
   /// 集中处理接收到的网络消息

@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(440, 820);
-  if (!window.Create(L"猜词助手", origin, size)) {
+  if (!window.Create(L"\u731C\u8BCD\u52A9\u624B", origin, size)) {  // 猜词助手
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

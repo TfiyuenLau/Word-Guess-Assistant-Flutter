@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../controllers/game_controller.dart';
+import '../../controllers/settings_controller.dart';
 import '../modals/avatar_picker_dialog.dart';
 import '../modals/rule_dialog.dart';
 import '../modals/settings_dialog.dart';
@@ -78,6 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.read(gameControllerProvider.notifier).joinRoom(
           mode: 'p2p',
           roomId: code,
+          p2pSettings: ref.read(p2pSettingsProvider),
         );
   }
 
@@ -419,9 +421,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onPressed: roomState.isConnecting
                     ? null
                     : () {
-                        ref
-                            .read(gameControllerProvider.notifier)
-                            .createRoom(mode: 'p2p');
+                        ref.read(gameControllerProvider.notifier).createRoom(
+                              mode: 'p2p',
+                              p2pSettings: ref.read(p2pSettingsProvider),
+                            );
                       },
                 icon: const Icon(Icons.add, size: 20),
                 label: const Text(

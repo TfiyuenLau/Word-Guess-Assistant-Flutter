@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+
 import 'mini_mqtt_client.dart';
 
 class P2PSignaling {
@@ -9,162 +12,283 @@ class P2PSignaling {
     {'urls': 'stun:stun.l.google.com:19302'},
   ];
 
+  static const String defaultSignalingUrl = 'wss://broker.emqx.io:8084/mqtt';
   static const List<String> defaultSignalingUrls = [
-    'wss://broker.emqx.io:8084/mqtt',
+    defaultSignalingUrl,
     'wss://broker-cn.emqx.io:8084/mqtt',
   ];
 
-  static const String defaultSignalingUrl = 'wss://broker.emqx.io:8084/mqtt';
+  static List<Map<String, dynamic>> buildIceServers({
+    List<Map<String, dynamic>>? customIceServers,
+  }) => [
+    for (final server in [...defaultIceServers, ...?customIceServers])
+      {
+        ...server,
+        if (server['urls'] case final List<dynamic> urls)
+          'urls': List<dynamic>.of(urls),
+      },
+  ];
 
   final String roomCode;
   final String selfId;
-  final String? _customBrokerUrl;
-  String? _activeBrokerUrl;
-  MiniMqttClient? _client;
-  bool _disposed = false;
+  final List<String> _brokerUrls;
+  final _clients = <String, MiniMqttClient>{};
+  final _ready = <String>{};
+  final _reconnectTimers = <String, Timer>{};
+  String? _selectedBroker;
 
-  String get brokerUrl => _activeBrokerUrl ?? _customBrokerUrl ?? defaultSignalingUrl;
+  String get brokerUrl =>
+      _selectedBroker ??
+      _brokerUrls.firstWhere(_ready.contains, orElse: () => _brokerUrls.first);
+
+  String get _topicPrefix => 'wga/room/${Uri.encodeComponent(roomCode)}/';
+  String _targetTopic(String kind, String id) =>
+      '$kind/${Uri.encodeComponent(id)}';
 
   P2PSignaling({
     required this.roomCode,
     required this.selfId,
     String? brokerUrl,
-  }) : _customBrokerUrl = (brokerUrl != null && brokerUrl.trim().isNotEmpty)
-            ? brokerUrl.trim()
-            : null;
+    List<String> brokerUrls = defaultSignalingUrls,
+  }) : _brokerUrls = brokerUrl != null && brokerUrl.trim().isNotEmpty
+           ? [brokerUrl.trim()]
+           : brokerUrls.isEmpty
+           ? defaultSignalingUrls
+           : brokerUrls.toSet().toList();
 
   Future<void> init({
     Function(Map<String, dynamic> data)? onJoin,
     Function(Map<String, dynamic> data)? onOffer,
     Function(Map<String, dynamic> data)? onAnswer,
     Function(Map<String, dynamic> data)? onIce,
+    Function(Map<String, dynamic> data)? onRelay,
+    Function(Map<String, dynamic> data)? onReady,
+    void Function()? onBrokerReady,
+    bool probeBrokers = false,
   }) async {
-    _disposed = false;
-    final candidates = _customBrokerUrl != null
-        ? <String>[_customBrokerUrl]
-        : defaultSignalingUrls;
+    disconnect();
+    final handlers = {
+      'join': ?onJoin,
+      _targetTopic('offer', selfId): ?onOffer,
+      _targetTopic('answer', selfId): ?onAnswer,
+      _targetTopic('ice', selfId): ?onIce,
+      _targetTopic('relay', selfId): ?onRelay,
+      _targetTopic('ready', selfId): ?onReady,
+    };
+    final clients = {
+      for (final url in _brokerUrls)
+        url: MiniMqttClient(url, 'wga_${Random.secure().nextInt(1 << 30)}'),
+    };
+    _clients.addAll(clients);
 
-    Object? lastError;
-
-    for (final url in candidates) {
-      if (_disposed) {
+    Future<void> connect(String url, MiniMqttClient client) async {
+      await client.connect();
+      await Future.wait(
+        handlers.keys.map((topic) => client.subscribe('$_topicPrefix$topic')),
+        eagerError: true,
+      );
+      if (!identical(_clients[url], client) || !client.isConnected) {
         throw StateError('信令连接已取消');
       }
+      _ready.add(url);
+      if (!probeBrokers) selectBroker(url);
+      onBrokerReady?.call();
+    }
 
-      final client = MiniMqttClient(
-        url,
-        '${selfId}_${DateTime.now().millisecondsSinceEpoch}',
-      );
-      _client = client;
-
-      client.onMessage((msg) {
+    void scheduleReconnect(String url, MiniMqttClient client) {
+      if (!identical(_clients[url], client)) return;
+      _ready.remove(url);
+      _reconnectTimers[url]?.cancel();
+      _reconnectTimers[url] = Timer(const Duration(seconds: 1), () async {
+        _reconnectTimers.remove(url);
         try {
-          final data = json.decode(msg.payload) as Map<String, dynamic>;
-          final topicPrefix = 'wga/room/$roomCode/';
-          if (!msg.topic.startsWith(topicPrefix)) return;
+          await connect(url, client);
+        } catch (_) {
+          client.disconnect();
+          scheduleReconnect(url, client);
+        }
+      });
+    }
 
-          final subTopic = msg.topic.substring(topicPrefix.length);
+    for (final entry in clients.entries) {
+      final url = entry.key;
+      final client = entry.value;
+      client.onConnectionLost = () => scheduleReconnect(url, client);
+      client.onMessage((message) {
+        if (!_ready.contains(url) || !message.topic.startsWith(_topicPrefix)) {
+          return;
+        }
+        final topic = message.topic.substring(_topicPrefix.length);
+        final handler = handlers[topic];
+        if (handler == null) return;
+        try {
+          final data = jsonDecode(message.payload) as Map<String, dynamic>;
+          if (topic == 'join' && data['clientId'] == selfId) return;
+          handler({...data, 'brokerUrl': url});
+        } on FormatException {
+          return;
+        } on TypeError {
+          return;
+        }
+      });
+    }
 
-          if (subTopic == 'join' && onJoin != null) {
-            if (data['clientId'] != selfId) {
-              onJoin(data);
-            }
-          } else if (subTopic.startsWith('offer/') && onOffer != null) {
-            final targetId = subTopic.substring('offer/'.length);
-            if (targetId == selfId) {
-              onOffer(data);
-            }
-          } else if (subTopic.startsWith('answer/') && onAnswer != null) {
-            final hostId = subTopic.substring('answer/'.length);
-            if (hostId == selfId) {
-              onAnswer(data);
-            }
-          } else if (subTopic.startsWith('ice/') && onIce != null) {
-            final targetId = subTopic.substring('ice/'.length);
-            if (targetId == selfId) {
-              onIce(data);
+    Object? lastError;
+    if (probeBrokers) {
+      final firstReady = Completer<void>();
+      var pending = clients.length;
+      for (final entry in clients.entries) {
+        unawaited(() async {
+          try {
+            await connect(entry.key, entry.value);
+            if (!firstReady.isCompleted) firstReady.complete();
+          } catch (error) {
+            lastError = error;
+            entry.value.disconnect();
+            scheduleReconnect(entry.key, entry.value);
+          } finally {
+            if (--pending == 0 && !firstReady.isCompleted) {
+              firstReady.completeError(_connectionError(lastError));
             }
           }
-        } catch (_) {}
-      });
-
+        }());
+      }
       try {
-        await client.connect();
-        if (_disposed) {
-          client.disconnect();
-          throw StateError('信令连接已取消');
-        }
-        await client.subscribe('wga/room/$roomCode/#');
-        if (_disposed) {
-          client.disconnect();
-          throw StateError('信令连接已取消');
-        }
-        _activeBrokerUrl = url;
+        await firstReady.future;
         return;
-      } catch (e) {
-        lastError = e;
-        client.disconnect();
-        if (identical(_client, client)) {
-          _client = null;
+      } catch (_) {
+        if (clients.entries.any((e) => identical(_clients[e.key], e.value))) {
+          disconnect();
         }
+        rethrow;
       }
     }
 
-    throw StateError('无法连接信令服务器，请检查网络后重试 ($lastError)');
+    for (final entry in clients.entries) {
+      if (!identical(_clients[entry.key], entry.value)) {
+        throw StateError('信令连接已取消');
+      }
+      try {
+        await connect(entry.key, entry.value);
+        return;
+      } catch (error) {
+        lastError = error;
+        _removeBroker(entry.key, entry.value);
+      }
+    }
+    throw _connectionError(lastError);
   }
 
-  void sendJoin(String playerName, String avatar) {
-    if (_client == null || !_client!.isConnected) return;
-    final payload = {
+  static StateError _connectionError(Object? error) =>
+      StateError('无法连接信令服务器，请检查网络后重试 ($error)');
+
+  /// Pin the room to the broker that delivered the host's response.
+  bool selectBroker(String url) {
+    if (_selectedBroker != null) return _selectedBroker == url;
+    if (!_ready.contains(url)) return false;
+    _selectedBroker = url;
+    for (final entry in _clients.entries.toList()) {
+      if (entry.key != url) _removeBroker(entry.key, entry.value);
+    }
+    return true;
+  }
+
+  void sendJoin(
+    String playerName,
+    String avatar, {
+    String? attemptId,
+    bool relay = false,
+  }) {
+    _publish('join', {
       'clientId': selfId,
       'playerName': playerName,
       'avatar': avatar,
-    };
-    _client!.publish('wga/room/$roomCode/join', json.encode(payload));
+      'attemptId': ?attemptId,
+      if (relay) 'relay': true,
+    });
+  }
+
+  void sendReady({
+    required String targetId,
+    required String attemptId,
+    required bool relay,
+  }) {
+    _publish(_targetTopic('ready', targetId), {
+      'fromHostId': selfId,
+      'attemptId': attemptId,
+      'relay': relay,
+    });
   }
 
   void sendOffer({
     required String targetClientId,
     required dynamic sdp,
+    String? attemptId,
+    bool? relay,
   }) {
-    if (_client == null || !_client!.isConnected) return;
-    final payload = {
+    _publish(_targetTopic('offer', targetClientId), {
       'sdp': sdp,
       'targetClientId': targetClientId,
       'fromHostId': selfId,
-    };
-    _client!.publish('wga/room/$roomCode/offer/$targetClientId', json.encode(payload));
+      'attemptId': ?attemptId,
+      'relay': ?relay,
+    });
   }
 
   void sendAnswer({
     required String targetHostId,
     required dynamic sdp,
+    String? attemptId,
   }) {
-    if (_client == null || !_client!.isConnected) return;
-    final payload = {
+    _publish(_targetTopic('answer', targetHostId), {
       'sdp': sdp,
       'clientId': selfId,
       'targetHostId': targetHostId,
-    };
-    _client!.publish('wga/room/$roomCode/answer/$targetHostId', json.encode(payload));
+      'attemptId': ?attemptId,
+    });
   }
 
   void sendIce({
     required String targetId,
     required dynamic candidate,
+    String? attemptId,
   }) {
-    if (_client == null || !_client!.isConnected) return;
-    final payload = {
+    _publish(_targetTopic('ice', targetId), {
       'candidate': candidate,
       'targetId': targetId,
       'fromId': selfId,
-    };
-    _client!.publish('wga/room/$roomCode/ice/$targetId', json.encode(payload));
+      'attemptId': ?attemptId,
+    });
+  }
+
+  void sendRelay({required String targetId, required String payloadJson}) {
+    _publish(_targetTopic('relay', targetId), {
+      'fromId': selfId,
+      'targetId': targetId,
+      'payloadJson': payloadJson,
+    });
+  }
+
+  void _publish(String topic, Map<String, dynamic> payload) {
+    final encoded = jsonEncode(payload);
+    for (final url in _ready.toList()) {
+      _clients[url]?.publish('$_topicPrefix$topic', encoded);
+    }
+  }
+
+  void _removeBroker(String url, MiniMqttClient client) {
+    if (identical(_clients[url], client)) {
+      _clients.remove(url);
+      _ready.remove(url);
+      _reconnectTimers.remove(url)?.cancel();
+    }
+    client.disconnect();
   }
 
   void disconnect() {
-    _disposed = true;
-    _client?.disconnect();
-    _client = null;
+    for (final entry in _clients.entries.toList()) {
+      _removeBroker(entry.key, entry.value);
+    }
+    _selectedBroker = null;
   }
 }

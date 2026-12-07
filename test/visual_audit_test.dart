@@ -11,6 +11,7 @@ import 'package:word_guess_assistant_flutter/controllers/theme_controller.dart';
 import 'package:word_guess_assistant_flutter/models/game_models.dart';
 import 'package:word_guess_assistant_flutter/models/protocol_messages.dart';
 import 'package:word_guess_assistant_flutter/models/word_bank.dart';
+import 'package:word_guess_assistant_flutter/ui/modals/avatar_picker_dialog.dart';
 import 'package:word_guess_assistant_flutter/ui/modals/host_console_dialog.dart';
 import 'package:word_guess_assistant_flutter/ui/modals/identity_card_dialog.dart';
 import 'package:word_guess_assistant_flutter/ui/modals/player_mark_dialog.dart';
@@ -26,6 +27,20 @@ bool get _saveScreenshots =>
     Platform.environment['GENERATE_VISUAL_AUDIT'] == '1';
 
 Future<void> _loadAuditFonts() async {
+  // Load bundled NotoSansSC Regular & Bold weights (exact production font)
+  final bundledRegular = File('assets/fonts/NotoSansSC-Regular.ttf');
+  final bundledBold = File('assets/fonts/NotoSansSC-Bold.ttf');
+  if (bundledRegular.existsSync()) {
+    final loader = FontLoader(kAppFontFamily);
+    final regBytes = await bundledRegular.readAsBytes();
+    loader.addFont(Future.value(ByteData.view(regBytes.buffer)));
+    if (bundledBold.existsSync()) {
+      final boldBytes = await bundledBold.readAsBytes();
+      loader.addFont(Future.value(ByteData.view(boldBytes.buffer)));
+    }
+    await loader.load();
+  }
+
   final cjkCandidates = <String>[
     if ((Platform.environment['VISUAL_AUDIT_CJK_FONT'] ?? '').isNotEmpty)
       Platform.environment['VISUAL_AUDIT_CJK_FONT']!,
@@ -101,6 +116,9 @@ Future<void> _loadAuditFonts() async {
 
 ThemeData _auditTheme(AppThemeType type) {
   final base = ThemeNotifier().getThemeData(type);
+  if (File('assets/fonts/NotoSansSC-Regular.ttf').existsSync()) {
+    return base;
+  }
   return base.copyWith(
     textTheme: base.textTheme.apply(fontFamily: 'AuditCJK'),
     primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'AuditCJK'),
@@ -151,6 +169,7 @@ RoomState _makeRoom({
   return RoomState(
     selfPlayer: self,
     roomId: '4521',
+    transportLinkMode: 'p2p',
     isHost: isHost,
     isInRoom: true,
     currentPhase: phase,
@@ -313,6 +332,18 @@ void main() {
       await tester.pumpWidget(wrap(const HomeScreen()));
       await tester.pumpAndSettle();
       await _capture(tester, boundaryKey, 'home_mobile.png');
+
+      // 1a. AvatarPickerDialog overlaid on HomeScreen Mobile Light (390x844) — 9th mobile screenshot
+      await tester.pumpWidget(
+        overlayOnHome(
+          AvatarPickerDialog(
+            currentAvatar: 'characters/detective.svg',
+            onAvatarSelected: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, boundaryKey, 'avatar_picker_mobile.png');
 
       // 1b. SettingsDialog overlaid on HomeScreen Mobile Light (390x844)
       await tester.pumpWidget(overlayOnHome(const SettingsDialog()));

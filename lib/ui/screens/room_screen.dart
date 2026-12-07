@@ -176,6 +176,38 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       );
   }
 
+  (String, Color, Color, String)? _linkModeBadge(
+    ThemeData theme,
+    String linkMode,
+  ) {
+    final isDark = theme.brightness == Brightness.dark;
+    switch (linkMode) {
+      case 'p2p':
+        return (
+          'P2P',
+          Colors.green.withValues(alpha: isDark ? 0.2 : 0.14),
+          isDark ? Colors.green.shade300 : Colors.green.shade800,
+          'WebRTC 点对点直连',
+        );
+      case 'relay':
+        return (
+          '中继',
+          Colors.amber.withValues(alpha: isDark ? 0.2 : 0.16),
+          isDark ? Colors.amber.shade300 : Colors.amber.shade900,
+          '跨网中继通道（穿透对称 NAT）',
+        );
+      case 'lan':
+        return (
+          '局域网',
+          theme.colorScheme.secondaryContainer,
+          theme.colorScheme.onSecondaryContainer,
+          '局域网 TCP 直连',
+        );
+      default:
+        return null;
+    }
+  }
+
   String _phasePillText(GamePhase phase, int round) {
     switch (phase) {
       case GamePhase.preparing:
@@ -274,6 +306,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     });
 
     final (pillBg, pillFg) = _phasePillColors(theme, roomState.currentPhase);
+    final linkBadge = _linkModeBadge(theme, roomState.transportLinkMode);
 
     return Scaffold(
       appBar: AppBar(
@@ -319,6 +352,27 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                         fontWeight: FontWeight.w500,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (linkBadge != null) ...[
+              const SizedBox(width: 4),
+              Tooltip(
+                message: linkBadge.$4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                  decoration: BoxDecoration(
+                    color: linkBadge.$2,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    linkBadge.$1,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: linkBadge.$3,
                     ),
                   ),
                 ),
