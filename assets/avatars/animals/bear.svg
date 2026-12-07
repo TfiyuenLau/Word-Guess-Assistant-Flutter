@@ -1,18 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#451a03" stroke="#d97706" stroke-width="4"/>
-  <!-- 熊耳朵 -->
-  <circle cx="28" cy="28" r="12" fill="#78350f"/>
-  <circle cx="28" cy="28" r="7" fill="#b45309"/>
-  <circle cx="72" cy="28" r="12" fill="#78350f"/>
-  <circle cx="72" cy="28" r="7" fill="#b45309"/>
-  <!-- 大脸盘 -->
-  <circle cx="50" cy="56" r="30" fill="#92400e"/>
-  <!-- 眼睛 -->
-  <circle cx="38" cy="48" r="3.5" fill="#1e1b4b"/>
-  <circle cx="62" cy="48" r="3.5" fill="#1e1b4b"/>
-  <!-- 凸起鼻吻部 -->
-  <ellipse cx="50" cy="62" rx="16" ry="12" fill="#fde68a"/>
-  <ellipse cx="50" cy="58" rx="6" ry="4" fill="#451a03"/>
-  <path d="M46 64 Q50 68 54 64" stroke="#451a03" stroke-width="2.5" fill="none"/>
-</svg>
+  <defs>
+    <linearGradient id="bea_bg" x1="15" y1="8" x2="86" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <radialGradient id="bea_glow" cx="50" cy="36" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#B45309" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bea_fur" x1="22" y1="22" x2="78" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A16207"/>
+      <stop offset="45%" stop-color="#854D0E"/>
+      <stop offset="100%" stop-color="#5C3209"/>
+    </linearGradient>
+    <linearGradient id="bea_muzzle" x1="36" y1="50" x2="64" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="bea_scarf" x1="22" y1="74" x2="78" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+    <clipPath id="bea_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#bea_clip)">
+    <rect width="100" height="100" fill="url(#bea_bg)"/>
+    <circle cx="50" cy="36" r="44" fill="url(#bea_glow)"/>
+
+    <!-- Broad Bear Shoulders -->
+    <path d="M14 100 C17 78 30 71 50 71 C70 71 83 78 86 100 Z" fill="url(#bea_fur)"/>
+    <!-- Cozy Forest Scarf -->
+    <path d="M26 74 Q50 84 74 74 L77 87 Q50 96 23 87 Z" fill="url(#bea_scarf)"/>
+    <path d="M33 78 L31 89 M45 81 L44 91 M57 81 L58 91 M68 78 L70 89" stroke="#86EFAC" stroke-width="1.6" stroke-opacity="0.4"/>
+    <path d="M60 83 L67 99 L77 96 L70 80 Z" fill="#15803D"/>
+
+    <!-- Round Bear Ears -->
+    <circle cx="27" cy="30" r="10.5" fill="url(#bea_fur)"/>
+    <circle cx="27" cy="30" r="5.5" fill="#FDE68A"/>
+    <circle cx="73" cy="30" r="10.5" fill="url(#bea_fur)"/>
+    <circle cx="73" cy="30" r="5.5" fill="#FDE68A"/>
+
+    <!-- Plush Bear Head -->
+    <ellipse cx="50" cy="51" rx="28.5" ry="26" fill="url(#bea_fur)"/>
+    <path d="M36 30 Q50 25 64 30" stroke="#CA8A04" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.45"/>
+
+    <!-- Warm Cream Muzzle -->
+    <ellipse cx="50" cy="61" rx="14.5" ry="11.5" fill="url(#bea_muzzle)"/>
+
+    <!-- Friendly Eyebrows -->
+    <path d="M34 42 Q38 40 42 42" stroke="#451A03" stroke-width="2" stroke-linecap="round"/>
+    <path d="M58 42 Q62 40 66 42" stroke="#451A03" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Expressive Dark Eyes -->
+    <circle cx="38" cy="48.5" r="4.2" fill="#1C1917"/>
+    <circle cx="36.8" cy="47" r="1.5" fill="#FFFFFF"/>
+    <circle cx="39.5" cy="50" r="0.7" fill="#FFFFFF" fill-opacity="0.7"/>
+    <circle cx="62" cy="48.5" r="4.2" fill="#1C1917"/>
+    <circle cx="60.8" cy="47" r="1.5" fill="#FFFFFF"/>
+    <circle cx="63.5" cy="50" r="0.7" fill="#FFFFFF" fill-opacity="0.7"/>
+
+    <!-- Soft Cheek Blush -->
+    <ellipse cx="29" cy="57" rx="4.5" ry="2.8" fill="#FB7185" fill-opacity="0.35"/>
+    <ellipse cx="71" cy="57" rx="4.5" ry="2.8" fill="#FB7185" fill-opacity="0.35"/>
+
+    <!-- Glossy Bear Nose & Gentle Smile -->
+    <ellipse cx="50" cy="56.5" rx="5.5" ry="4" fill="#292524"/>
+    <ellipse cx="48.3" cy="55.2" rx="1.8" ry="1" fill="#FFFFFF" fill-opacity="0.55"/>
+    <path d="M50 60.5 V64.5" stroke="#451A03" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M43.5 64.5 Q46.8 68 50 64.5 Q53.2 68 56.5 64.5" stroke="#451A03" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#FDE68A" stroke-width="2.5" stroke-opacity="0.8"/>
+</svg>

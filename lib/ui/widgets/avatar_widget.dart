@@ -47,6 +47,12 @@ const List<AvatarItem> kBuiltinAvatars = [
     category: '特工角色',
     assetPath: 'assets/avatars/characters/wizard.svg',
   ),
+  AvatarItem(
+    id: 'characters/phantom.svg',
+    name: '怪盗幻影',
+    category: '特工角色',
+    assetPath: 'assets/avatars/characters/phantom.svg',
+  ),
 
   // 萌系动物
   AvatarItem(
@@ -79,6 +85,12 @@ const List<AvatarItem> kBuiltinAvatars = [
     category: '萌系动物',
     assetPath: 'assets/avatars/animals/panda.svg',
   ),
+  AvatarItem(
+    id: 'animals/owl.svg',
+    name: '夜枭智者',
+    category: '萌系动物',
+    assetPath: 'assets/avatars/animals/owl.svg',
+  ),
 
   // 赛博朋克
   AvatarItem(
@@ -110,6 +122,12 @@ const List<AvatarItem> kBuiltinAvatars = [
     name: '故障代码',
     category: '赛博朋克',
     assetPath: 'assets/avatars/cyber/glitch.svg',
+  ),
+  AvatarItem(
+    id: 'cyber/synth.svg',
+    name: '脉冲歌姬',
+    category: '赛博朋克',
+    assetPath: 'assets/avatars/cyber/synth.svg',
   ),
 ];
 

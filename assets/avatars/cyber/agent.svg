@@ -1,17 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#090d16" stroke="#06b6d4" stroke-width="4"/>
-  <!-- 特工西装肩部 -->
-  <path d="M20 90 L35 68 L50 78 L65 68 L80 90 Z" fill="#1e293b"/>
-  <path d="M44 74 L50 78 L56 74 L54 90 L46 90 Z" fill="#0891b2"/>
-  <!-- 头型与利落短发 -->
-  <circle cx="50" cy="46" r="22" fill="#fed7aa"/>
-  <path d="M28 42 Q50 20 72 42 L68 30 Q50 16 32 30 Z" fill="#0f172a"/>
-  <!-- 赛博 HUD 单眼护目镜 -->
-  <rect x="32" y="42" width="36" height="10" rx="3" fill="#042f2e"/>
-  <rect x="34" y="44" width="32" height="6" rx="2" fill="#22d3ee"/>
-  <line x1="38" y1="47" x2="62" y2="47" stroke="#ffffff" stroke-width="1.5"/>
-  <!-- 战术耳麦 -->
-  <rect x="25" y="42" width="5" height="12" rx="2" fill="#0891b2"/>
-  <path d="M28 54 Q36 62 44 58" stroke="#0891b2" stroke-width="2" fill="none"/>
-</svg>
+  <defs>
+    <linearGradient id="age_bg" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#083344"/>
+      <stop offset="55%" stop-color="#0A192F"/>
+      <stop offset="100%" stop-color="#050814"/>
+    </linearGradient>
+    <radialGradient id="age_glow" cx="50" cy="44" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="age_coat" x1="20" y1="68" x2="80" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="age_visor" x1="28" y1="42" x2="72" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="50%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0891B2"/>
+    </linearGradient>
+    <linearGradient id="age_skin" x1="36" y1="34" x2="64" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE4CF"/>
+      <stop offset="100%" stop-color="#E8B088"/>
+    </linearGradient>
+    <clipPath id="age_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#age_clip)">
+    <rect width="100" height="100" fill="url(#age_bg)"/>
+    <circle cx="50" cy="44" r="44" fill="url(#age_glow)"/>
+    <!-- Subtle Matrix Grid -->
+    <path d="M16 14 V86 M32 10 V90 M68 10 V90 M84 14 V86" stroke="#22D3EE" stroke-width="0.7" stroke-opacity="0.16"/>
+    <path d="M12 28 H88 M10 50 H90 M12 72 H88" stroke="#22D3EE" stroke-width="0.7" stroke-opacity="0.12"/>
+
+    <!-- High-Collar Tactical Trench Coat -->
+    <path d="M12 100 C16 76 28 69 50 69 C72 69 84 76 88 100 Z" fill="url(#age_coat)"/>
+    <!-- Tech Collar & Cyan Seam Trim -->
+    <path d="M29 66 L41 88 L30 96 L21 76 Z" fill="#334155"/>
+    <path d="M71 66 L59 88 L70 96 L79 76 Z" fill="#334155"/>
+    <path d="M31 68 L41 87 M69 68 L59 87" stroke="#22D3EE" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Inner Cyber Shirt & Tie -->
+    <path d="M40 70 L50 86 L60 70 Z" fill="#0F172A"/>
+    <path d="M47.5 72 L52.5 72 L51.5 94 L50 97 L48.5 94 Z" fill="#06B6D4"/>
+
+    <!-- Neck -->
+    <rect x="44" y="61" width="12" height="11" rx="4.5" fill="#DAA079"/>
+
+    <!-- Face -->
+    <path d="M31 41 C31 28 69 28 69 41 V52 C69 62 60 69 50 69 C40 69 31 62 31 52 Z" fill="url(#age_skin)"/>
+
+    <!-- Slicked-Back Dark Hair with Cyan Rim Light -->
+    <path d="M29 45 C27 26 36 16 50 16 C64 16 73 26 71 45 C68 35 61 31 50 32 C39 31 32 35 29 45 Z" fill="#0F172A"/>
+    <path d="M35 22 Q50 17 65 23" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.65"/>
+
+    <!-- Tactical Earpiece & Boom Mic -->
+    <rect x="24.5" y="42" width="6.5" height="13" rx="2.8" fill="#1E293B" stroke="#22D3EE" stroke-width="1.2"/>
+    <circle cx="27.8" cy="46.5" r="1.4" fill="#22D3EE"/>
+    <path d="M28 55 Q33 62 43 60.5" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="43.5" cy="60.5" r="1.8" fill="#22D3EE"/>
+
+    <!-- Wrap-Around Cyber HUD Visor -->
+    <path d="M28 43.5 Q50 40 72 43.5 L70 53 Q50 56 30 53 Z" fill="#042F2E" stroke="#38BDF8" stroke-width="1.4"/>
+    <path d="M31 45.5 Q50 42.8 69 45.5 L67.8 51 Q50 53.2 32.2 51 Z" fill="url(#age_visor)"/>
+    <!-- HUD Scanline & Reflection -->
+    <path d="M35 47.5 H54" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+    <path d="M58 47.5 H64" stroke="#E0F2FE" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.7"/>
+    <circle cx="62" cy="49.5" r="1" fill="#FFFFFF"/>
+
+    <!-- Nose & Calm Composed Expression -->
+    <path d="M50 54.5 V57.5" stroke="#C58B65" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M45.5 62 Q50 63.5 55.5 61.5" stroke="#8C4F32" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#22D3EE" stroke-width="2.5" stroke-opacity="0.85"/>
+</svg>

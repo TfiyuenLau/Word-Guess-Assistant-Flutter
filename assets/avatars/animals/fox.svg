@@ -1,18 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#14532d" stroke="#22c55e" stroke-width="4"/>
-  <!-- 狐狸大尖耳 -->
-  <polygon points="24,44 14,14 44,26" fill="#c2410c"/>
-  <polygon points="25,40 18,20 38,28" fill="#1e293b"/>
-  <polygon points="76,44 86,14 56,26" fill="#c2410c"/>
-  <polygon points="75,40 82,20 62,28" fill="#1e293b"/>
-  <!-- 狐狸头部与白面颊 -->
-  <polygon points="20,44 80,44 50,82" fill="#ea580c"/>
-  <polygon points="20,44 50,60 50,82" fill="#f8fafc"/>
-  <polygon points="80,44 50,60 50,82" fill="#f8fafc"/>
-  <!-- 狭长狡黠双眼 -->
-  <path d="M30 48 Q38 46 44 52" stroke="#0f172a" stroke-width="3" fill="none"/>
-  <path d="M70 48 Q62 46 56 52" stroke="#0f172a" stroke-width="3" fill="none"/>
-  <!-- 鼻头 -->
-  <circle cx="50" cy="80" r="4" fill="#0f172a"/>
-</svg>
+  <defs>
+    <linearGradient id="fox_bg" x1="15" y1="8" x2="85" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="55%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <radialGradient id="fox_glow" cx="50" cy="40" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#065F46" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fox_fur" x1="22" y1="22" x2="78" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="55%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+    <linearGradient id="fox_cream" x1="25" y1="48" x2="75" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="fox_bandana" x1="26" y1="74" x2="74" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <clipPath id="fox_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#fox_clip)">
+    <rect width="100" height="100" fill="url(#fox_bg)"/>
+    <circle cx="50" cy="40" r="42" fill="url(#fox_glow)"/>
+    <circle cx="20" cy="22" r="5" fill="#A7F3D0" fill-opacity="0.16"/>
+    <circle cx="82" cy="70" r="7" fill="#A7F3D0" fill-opacity="0.12"/>
+
+    <!-- Plush Shoulders & Bandana -->
+    <path d="M18 100 C21 80 32 74 50 74 C68 74 79 80 82 100 Z" fill="url(#fox_fur)"/>
+    <path d="M37 76 Q50 96 63 76 Z" fill="#FFFBEB"/>
+    <path d="M29 74 Q50 84 71 74 L63 87 L50 94 L37 87 Z" fill="url(#fox_bandana)"/>
+    <path d="M36 78 Q50 85 64 78" stroke="#BAE6FD" stroke-width="1.3" stroke-opacity="0.6"/>
+
+    <!-- Big Pointed Fox Ears -->
+    <path d="M24 47 L16 14 L44 29 Z" fill="url(#fox_fur)"/>
+    <path d="M16 14 L23 28 L19 32 Z" fill="#292524"/>
+    <path d="M25 42 L21 22 L38 32 Z" fill="#FEF3C7"/>
+
+    <path d="M76 47 L84 14 L56 29 Z" fill="url(#fox_fur)"/>
+    <path d="M84 14 L77 28 L81 32 Z" fill="#292524"/>
+    <path d="M75 42 L79 22 L62 32 Z" fill="#FEF3C7"/>
+
+    <!-- Sculpted Fox Head -->
+    <path d="M20 49 C20 32 33 25 50 25 C67 25 80 32 80 49 C80 65 65 77 50 79 C35 77 20 65 20 49 Z" fill="url(#fox_fur)"/>
+    <!-- Forehead Tuft -->
+    <path d="M44 25 L50 18 L55 25 L50 30 Z" fill="#FB923C"/>
+
+    <!-- Fluffy Cream Cheeks & Muzzle -->
+    <path d="M20 51 C24 47 36 48 45 58 L50 61 L55 58 C64 48 76 47 80 51 C79 65 65 77 50 79 C35 77 21 65 20 51 Z" fill="url(#fox_cream)"/>
+    <!-- Cheek Fur Whiskers -->
+    <path d="M20 54 L15 56 L22 60 Z" fill="#FFFBEB"/>
+    <path d="M80 54 L85 56 L78 60 Z" fill="#FFFBEB"/>
+
+    <!-- Cheek Blush -->
+    <ellipse cx="30" cy="60" rx="4.5" ry="2.6" fill="#FB7185" fill-opacity="0.35"/>
+    <ellipse cx="70" cy="60" rx="4.5" ry="2.6" fill="#FB7185" fill-opacity="0.35"/>
+
+    <!-- Clever Expressive Fox Eyes -->
+    <path d="M31 48 Q38 43 44 48.5" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M69 48 Q62 43 56 48.5" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="38" cy="50.5" rx="4" ry="3.8" fill="#1C1917"/>
+    <ellipse cx="62" cy="50.5" rx="4" ry="3.8" fill="#1C1917"/>
+    <circle cx="38.5" cy="51.2" r="2.1" fill="#F59E0B"/>
+    <circle cx="61.5" cy="51.2" r="2.1" fill="#F59E0B"/>
+    <circle cx="36.8" cy="49.2" r="1.4" fill="#FFFFFF"/>
+    <circle cx="60.2" cy="49.2" r="1.4" fill="#FFFFFF"/>
+
+    <!-- Glossy Nose & Sly Smile -->
+    <path d="M45.5 62 C45.5 59.8 54.5 59.8 54.5 62 C54.5 64.5 52 67 50 67 C48 67 45.5 64.5 45.5 62 Z" fill="#1C1917"/>
+    <ellipse cx="48.5" cy="61.5" rx="1.6" ry="0.9" fill="#FFFFFF" fill-opacity="0.6"/>
+    <path d="M43 70 Q47 73 50 69.5 Q53 73 57 70" stroke="#78350F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#6EE7B7" stroke-width="2.5" stroke-opacity="0.8"/>
+</svg>

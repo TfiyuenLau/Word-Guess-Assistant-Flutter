@@ -1,19 +1,110 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
-  <!-- 侦探帽子 -->
-  <ellipse cx="50" cy="40" rx="35" ry="8" fill="#334155"/>
-  <path d="M25 40 Q50 15 75 40 Z" fill="#475569"/>
-  <rect x="25" y="36" width="50" height="6" fill="#0ea5e9"/>
-  <!-- 墨镜 / 脸部 -->
-  <circle cx="50" cy="55" r="22" fill="#fed7aa"/>
-  <path d="M36 50 L46 50 L44 58 L38 58 Z" fill="#0f172a"/>
-  <path d="M54 50 L64 50 L62 58 L56 58 Z" fill="#0f172a"/>
-  <line x1="46" y1="52" x2="54" y2="52" stroke="#0f172a" stroke-width="2"/>
-  <!-- 大衣衣领 -->
-  <path d="M30 85 L50 68 L70 85 L85 96 L15 96 Z" fill="#334155"/>
-  <path d="M42 75 L50 68 L58 75 L53 92 L47 92 Z" fill="#e2e8f0"/>
-  <!-- 烟斗/放大镜细节 -->
-  <circle cx="68" cy="72" r="8" fill="none" stroke="#f59e0b" stroke-width="3"/>
-  <line x1="74" y1="78" x2="84" y2="88" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-</svg>
+  <defs>
+    <linearGradient id="det_bg" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="55%" stop-color="#0F2540"/>
+      <stop offset="100%" stop-color="#0A1628"/>
+    </linearGradient>
+    <radialGradient id="det_glow" cx="50" cy="40" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="det_coat" x1="20" y1="68" x2="80" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6A972"/>
+      <stop offset="100%" stop-color="#9A6B38"/>
+    </linearGradient>
+    <linearGradient id="det_coat_dark" x1="30" y1="68" x2="70" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B07D46"/>
+      <stop offset="100%" stop-color="#784E24"/>
+    </linearGradient>
+    <linearGradient id="det_skin" x1="36" y1="36" x2="64" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE4C4"/>
+      <stop offset="100%" stop-color="#F1B88B"/>
+    </linearGradient>
+    <linearGradient id="det_hat" x1="22" y1="14" x2="78" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B4636"/>
+      <stop offset="100%" stop-color="#2E221A"/>
+    </linearGradient>
+    <linearGradient id="det_lens" x1="65" y1="64" x2="81" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <clipPath id="det_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#det_clip)">
+    <rect width="100" height="100" fill="url(#det_bg)"/>
+    <circle cx="50" cy="40" r="44" fill="url(#det_glow)"/>
+    <circle cx="50" cy="48" r="36" stroke="#38BDF8" stroke-width="0.8" stroke-opacity="0.18"/>
+
+    <!-- Trench Coat Shoulders -->
+    <path d="M12 100 C15 78 28 70 50 70 C72 70 85 78 88 100 Z" fill="url(#det_coat)"/>
+    <!-- Shirt & Burgundy Tie -->
+    <path d="M40 70 L50 86 L60 70 Z" fill="#F8FAFC"/>
+    <path d="M47 72 L53 72 L51.8 92 L50 96 L48.2 92 Z" fill="#BE123C"/>
+    <!-- Upturned Lapels -->
+    <path d="M31 69 L45 86 L34 94 L24 78 Z" fill="url(#det_coat_dark)"/>
+    <path d="M69 69 L55 86 L66 94 L76 78 Z" fill="url(#det_coat_dark)"/>
+    <!-- Coat Buttons -->
+    <circle cx="38" cy="91" r="1.8" fill="#451A03"/>
+    <circle cx="62" cy="91" r="1.8" fill="#451A03"/>
+
+    <!-- Neck & Shadow -->
+    <rect x="44" y="62" width="12" height="12" rx="5" fill="#E3A576"/>
+    <path d="M44 65 Q50 70 56 65 L56 69 Q50 73 44 69 Z" fill="#C48357" fill-opacity="0.5"/>
+
+    <!-- Ears -->
+    <circle cx="30" cy="52" r="4.5" fill="#F0B98C"/>
+    <circle cx="70" cy="52" r="4.5" fill="#F0B98C"/>
+
+    <!-- Face -->
+    <path d="M31 44 C31 33 69 33 69 44 V53 C69 64 60 70 50 70 C40 70 31 64 31 53 Z" fill="url(#det_skin)"/>
+    <!-- Side Hair -->
+    <path d="M30 43 C30 37 33 35 36 37 L34 49 C31 49 30 46 30 43 Z" fill="#3B2A1E"/>
+    <path d="M70 43 C70 37 67 35 64 37 L66 49 C69 49 70 46 70 43 Z" fill="#3B2A1E"/>
+
+    <!-- Hat Brim Shadow across forehead -->
+    <path d="M31 42 Q50 47 69 42 L69 46 Q50 51 31 46 Z" fill="#7C4A27" fill-opacity="0.22"/>
+
+    <!-- Sharp Eyebrows -->
+    <path d="M36 47 Q41 45 45 47" stroke="#2E2016" stroke-width="2" stroke-linecap="round"/>
+    <path d="M55 47 Q59 44.5 64 46.5" stroke="#2E2016" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Expressive Eyes -->
+    <circle cx="41.5" cy="52" r="2.8" fill="#1E293B"/>
+    <circle cx="40.6" cy="51.1" r="1" fill="#FFFFFF"/>
+    <circle cx="58.5" cy="52" r="2.8" fill="#1E293B"/>
+    <circle cx="57.6" cy="51.1" r="1" fill="#FFFFFF"/>
+
+    <!-- Sleek Detective Spectacles -->
+    <rect x="35.5" y="48.2" width="12" height="8" rx="3.2" fill="#38BDF8" fill-opacity="0.18" stroke="#1E293B" stroke-width="1.6"/>
+    <rect x="52.5" y="48.2" width="12" height="8" rx="3.2" fill="#38BDF8" fill-opacity="0.18" stroke="#1E293B" stroke-width="1.6"/>
+    <path d="M47.5 51.5 H52.5" stroke="#1E293B" stroke-width="1.5"/>
+    <path d="M37.5 50.2 L40.5 50.2" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7"/>
+    <path d="M54.5 50.2 L57.5 50.2" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7"/>
+
+    <!-- Nose & Confident Smirk -->
+    <path d="M50 53 V57.5 Q50 58.8 51.5 58.8" stroke="#C98A5C" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M45 62.5 Q50.5 65 56 61.5" stroke="#8C4F32" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Classic Detective Fedora Hat -->
+    <ellipse cx="50" cy="39" rx="34" ry="7.5" fill="#2A1F18"/>
+    <path d="M27 38 C29 22 36 16 50 18 C64 16 71 22 73 38 Z" fill="url(#det_hat)"/>
+    <!-- Hat Crown Crease -->
+    <path d="M37 22 Q50 26 63 22" stroke="#1C140F" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5"/>
+    <!-- Hat Ribbon & Gold Clasp -->
+    <path d="M27.5 34 Q50 38 72.5 34 L73 38.5 Q50 42.5 27 38.5 Z" fill="#0EA5E9"/>
+    <rect x="57" y="34.5" width="6" height="4.8" rx="1.2" fill="#FBBF24"/>
+
+    <!-- Golden Magnifying Glass in Foreground -->
+    <path d="M79 79 L91 91" stroke="#B45309" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M79 79 L89 89" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+    <circle cx="72" cy="72" r="10.5" fill="#F59E0B"/>
+    <circle cx="72" cy="72" r="7.8" fill="url(#det_lens)"/>
+    <path d="M67.5 69.5 C68.5 66.8 71.2 65.5 74.2 66.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.8"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#38BDF8" stroke-width="2.5" stroke-opacity="0.7"/>
+</svg>

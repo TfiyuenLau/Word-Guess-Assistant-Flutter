@@ -1,17 +1,89 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#0f172a" stroke="#ef4444" stroke-width="4"/>
-  <!-- 忍者头巾 -->
-  <circle cx="50" cy="50" r="32" fill="#1e293b"/>
-  <rect x="25" y="38" width="50" height="18" rx="4" fill="#090d16"/>
-  <!-- 眼神缝隙 -->
-  <rect x="30" y="42" width="40" height="10" rx="3" fill="#fed7aa"/>
-  <!-- 锐利眼睛 -->
-  <path d="M36 47 L44 45 L42 49 Z" fill="#dc2626"/>
-  <path d="M64 47 L56 45 L58 49 Z" fill="#dc2626"/>
-  <!-- 护额金属片 -->
-  <rect x="40" y="30" width="20" height="7" rx="2" fill="#94a3b8"/>
-  <circle cx="50" cy="33.5" r="2" fill="#ef4444"/>
-  <!-- 围巾飘带 -->
-  <path d="M72 58 Q85 65 92 80 L84 82 Q78 68 70 64 Z" fill="#ef4444"/>
-</svg>
+  <defs>
+    <linearGradient id="nin_bg" x1="15" y1="8" x2="85" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B0D2C"/>
+      <stop offset="50%" stop-color="#1E102E"/>
+      <stop offset="100%" stop-color="#0B0F1C"/>
+    </linearGradient>
+    <radialGradient id="nin_moon" cx="72" cy="24" r="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDA4AF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nin_cowl" x1="24" y1="20" x2="76" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="60%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="nin_scarf" x1="18" y1="64" x2="84" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <linearGradient id="nin_plate" x1="36" y1="30" x2="64" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <clipPath id="nin_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#nin_clip)">
+    <rect width="100" height="100" fill="url(#nin_bg)"/>
+    <circle cx="72" cy="24" r="24" fill="url(#nin_moon)"/>
+    <!-- Crimson Crescent Moon -->
+    <path d="M74 13 C67 14 63 20 64 27 C65 33 71 37 77 36 C71 35 68 30 68 24 C68 19 70 15 74 13 Z" fill="#FB7185" fill-opacity="0.65"/>
+
+    <!-- Kunai / Katana Hilt behind right shoulder -->
+    <g transform="rotate(28 74 52)">
+      <rect x="72" y="26" width="6" height="36" rx="2" fill="#475569"/>
+      <path d="M72 32 L78 36 M72 40 L78 44 M72 48 L78 52" stroke="#F43F5E" stroke-width="1.6"/>
+      <rect x="68" y="59" width="14" height="4" rx="2" fill="#CBD5E1"/>
+    </g>
+
+    <!-- Fluttering Scarf Tail -->
+    <path d="M62 72 C76 68 86 60 94 64 C88 73 78 79 65 82 Z" fill="#BE123C"/>
+
+    <!-- Shinobi Shoulders & Armor -->
+    <path d="M12 100 C16 78 28 69 50 69 C72 69 84 78 88 100 Z" fill="#0F172A"/>
+    <path d="M26 76 L50 88 L74 76 L78 100 L22 100 Z" fill="#1E293B"/>
+    <path d="M36 74 L50 96 L64 74" stroke="#334155" stroke-width="2.2"/>
+    <!-- Crimson Scarf Collar -->
+    <path d="M28 68 Q50 78 72 68 L75 79 Q50 89 25 79 Z" fill="url(#nin_scarf)"/>
+    <path d="M32 74 Q50 82 68 74" stroke="#FDA4AF" stroke-width="1.2" stroke-opacity="0.5"/>
+
+    <!-- Ninja Hood & Head -->
+    <path d="M26 48 C26 27 36 18 50 18 C64 18 74 27 74 48 C74 63 64 73 50 73 C36 73 26 63 26 48 Z" fill="url(#nin_cowl)"/>
+    <!-- Subtle Hood Highlight -->
+    <path d="M33 27 C39 21 50 20 59 23" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5"/>
+
+    <!-- Face Opening -->
+    <path d="M32 43 Q50 38 68 43 L66 56 Q50 60 34 56 Z" fill="#FED7AA"/>
+    <path d="M33 43 Q50 39 67 43 L66.5 47 Q50 43.5 33.5 47 Z" fill="#D99B6C" fill-opacity="0.4"/>
+
+    <!-- Mask Lower Wrap -->
+    <path d="M29 53 Q50 59 71 53 C70 66 61 73 50 73 C39 73 30 66 29 53 Z" fill="#1E293B"/>
+    <path d="M33 58 Q50 63 67 58" stroke="#334155" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Focused Ninja Eyes -->
+    <path d="M35 46 L46 49" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M65 46 L54 49" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M36 49.5 Q41 47.5 45.5 50.5 Q41 53.5 36 49.5 Z" fill="#FFFFFF"/>
+    <path d="M64 49.5 Q59 47.5 54.5 50.5 Q59 53.5 64 49.5 Z" fill="#FFFFFF"/>
+    <circle cx="41.5" cy="50.2" r="2.1" fill="#F59E0B"/>
+    <circle cx="41.5" cy="50.2" r="1" fill="#0F172A"/>
+    <circle cx="40.8" cy="49.5" r="0.7" fill="#FFFFFF"/>
+    <circle cx="58.5" cy="50.2" r="2.1" fill="#F59E0B"/>
+    <circle cx="58.5" cy="50.2" r="1" fill="#0F172A"/>
+    <circle cx="57.8" cy="49.5" r="0.7" fill="#FFFFFF"/>
+
+    <!-- Crimson Headband & Metallic Forehead Plate -->
+    <path d="M26.5 34 Q50 30 73.5 34 L73 41 Q50 37 27 41 Z" fill="#E11D48"/>
+    <rect x="37" y="30.5" width="26" height="9" rx="2.5" fill="url(#nin_plate)"/>
+    <circle cx="40" cy="35" r="1" fill="#475569"/>
+    <circle cx="60" cy="35" r="1" fill="#475569"/>
+    <path d="M46 35 L50 32.5 L54 35 L50 37.5 Z" fill="#E11D48"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#FB7185" stroke-width="2.5" stroke-opacity="0.75"/>
+</svg>

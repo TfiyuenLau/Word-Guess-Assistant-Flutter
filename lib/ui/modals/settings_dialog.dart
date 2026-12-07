@@ -15,8 +15,16 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   late final TextEditingController _apiKeyController;
   late final TextEditingController _modelController;
 
+  late final TextEditingController _signalingUrlController;
+  late final TextEditingController _turnUrlController;
+  late final TextEditingController _turnUsernameController;
+  late final TextEditingController _turnCredentialController;
+
   bool _obscureApiKey = true;
+  bool _obscureTurnCredential = true;
+  bool _enableRelayFallback = P2pSettings.defaultEnableRelayFallback;
   bool _hasEdited = false;
+  bool _hasEditedP2p = false;
 
   @override
   void initState() {
@@ -25,6 +33,16 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     _apiUrlController = TextEditingController(text: current.apiUrl);
     _apiKeyController = TextEditingController(text: current.apiKey);
     _modelController = TextEditingController(text: current.model);
+
+    final currentP2p = ref.read(p2pSettingsProvider);
+    _signalingUrlController =
+        TextEditingController(text: currentP2p.signalingUrl);
+    _turnUrlController = TextEditingController(text: currentP2p.turnUrl);
+    _turnUsernameController =
+        TextEditingController(text: currentP2p.turnUsername);
+    _turnCredentialController =
+        TextEditingController(text: currentP2p.turnCredential);
+    _enableRelayFallback = currentP2p.enableRelayFallback;
   }
 
   @override
@@ -32,6 +50,10 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     _apiUrlController.dispose();
     _apiKeyController.dispose();
     _modelController.dispose();
+    _signalingUrlController.dispose();
+    _turnUrlController.dispose();
+    _turnUsernameController.dispose();
+    _turnCredentialController.dispose();
     super.dispose();
   }
 
@@ -47,14 +69,41 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     }
   }
 
+  void _syncP2pControllers(P2pSettings settings) {
+    if (_signalingUrlController.text != settings.signalingUrl) {
+      _signalingUrlController.text = settings.signalingUrl;
+    }
+    if (_turnUrlController.text != settings.turnUrl) {
+      _turnUrlController.text = settings.turnUrl;
+    }
+    if (_turnUsernameController.text != settings.turnUsername) {
+      _turnUsernameController.text = settings.turnUsername;
+    }
+    if (_turnCredentialController.text != settings.turnCredential) {
+      _turnCredentialController.text = settings.turnCredential;
+    }
+    if (_enableRelayFallback != settings.enableRelayFallback) {
+      setState(() {
+        _enableRelayFallback = settings.enableRelayFallback;
+      });
+    }
+  }
+
   Future<void> _restoreDefaults() async {
     await ref.read(settingsControllerProvider.notifier).resetDefaults();
+    await ref.read(p2pSettingsProvider.notifier).resetDefaults();
     if (!mounted) return;
     setState(() {
       _hasEdited = false;
+      _hasEditedP2p = false;
       _apiUrlController.text = LlmSettings.defaultApiUrl;
       _apiKeyController.text = LlmSettings.defaultApiKey;
       _modelController.text = LlmSettings.defaultModel;
+      _signalingUrlController.text = P2pSettings.defaultSignalingUrl;
+      _turnUrlController.text = P2pSettings.defaultTurnUrl;
+      _turnUsernameController.text = P2pSettings.defaultTurnUsername;
+      _turnCredentialController.text = P2pSettings.defaultTurnCredential;
+      _enableRelayFallback = P2pSettings.defaultEnableRelayFallback;
     });
   }
 
@@ -67,6 +116,14 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           apiUrl: rawUrl.isEmpty ? LlmSettings.defaultApiUrl : rawUrl,
           apiKey: rawKey,
           model: rawModel.isEmpty ? LlmSettings.defaultModel : rawModel,
+        );
+
+    await ref.read(p2pSettingsProvider.notifier).updateSettings(
+          signalingUrl: _signalingUrlController.text.trim(),
+          turnUrl: _turnUrlController.text.trim(),
+          turnUsername: _turnUsernameController.text.trim(),
+          turnCredential: _turnCredentialController.text.trim(),
+          enableRelayFallback: _enableRelayFallback,
         );
 
     if (!mounted) return;
@@ -91,6 +148,12 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     ref.listen<LlmSettings>(settingsControllerProvider, (_, next) {
       if (!_hasEdited) {
         _syncControllers(next);
+      }
+    });
+
+    ref.listen<P2pSettings>(p2pSettingsProvider, (_, next) {
+      if (!_hasEditedP2p) {
+        _syncP2pControllers(next);
       }
     });
 
@@ -296,7 +359,119 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                   isDense: true,
                 ),
               ),
-              const SizedBox(height: 18),
+              const Padding(
+                padding: EdgeInsets.only(top: 14, bottom: 4),
+                child: Divider(height: 1),
+              ),
+              Theme(
+                data: theme.copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  initiallyExpanded: false,
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(top: 8, bottom: 4),
+                  visualDensity: VisualDensity.compact,
+                  title: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '跨网联机（高级）',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Tooltip(
+                        triggerMode: TooltipTriggerMode.tap,
+                        message: '自定义信令与 STUN/TURN 中继，留空使用内置节点',
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Icon(
+                            Icons.info_outline,
+                            size: 17,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  children: [
+                    TextField(
+                      controller: _signalingUrlController,
+                      keyboardType: TextInputType.url,
+                      onChanged: (_) => _hasEditedP2p = true,
+                      decoration: const InputDecoration(
+                        labelText: '信令地址',
+                        hintText: 'wss://...',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _turnUrlController,
+                      keyboardType: TextInputType.url,
+                      onChanged: (_) => _hasEditedP2p = true,
+                      decoration: const InputDecoration(
+                        labelText: 'STUN / TURN 地址',
+                        hintText: 'turn:host:3478',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _turnUsernameController,
+                      onChanged: (_) => _hasEditedP2p = true,
+                      decoration: const InputDecoration(
+                        labelText: 'TURN 用户名',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _turnCredentialController,
+                      obscureText: _obscureTurnCredential,
+                      onChanged: (_) => _hasEditedP2p = true,
+                      decoration: InputDecoration(
+                        labelText: 'TURN 凭证',
+                        isDense: true,
+                        suffixIcon: IconButton(
+                          tooltip: _obscureTurnCredential ? '显示' : '隐藏',
+                          icon: Icon(
+                            _obscureTurnCredential
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            size: 20,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureTurnCredential = !_obscureTurnCredential;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(
+                        '启用中继兜底',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      value: _enableRelayFallback,
+                      onChanged: (value) {
+                        setState(() {
+                          _hasEditedP2p = true;
+                          _enableRelayFallback = value;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   TextButton(

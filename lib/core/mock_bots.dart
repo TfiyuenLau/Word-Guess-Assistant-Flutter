@@ -27,16 +27,19 @@ class MockBots {
     'characters/robot.svg',
     'characters/hero.svg',
     'characters/wizard.svg',
+    'characters/phantom.svg',
     'animals/fox.svg',
     'animals/cat.svg',
     'animals/bear.svg',
     'animals/rabbit.svg',
     'animals/panda.svg',
+    'animals/owl.svg',
     'cyber/agent.svg',
     'cyber/cyborg.svg',
     'cyber/hacker.svg',
     'cyber/neon.svg',
     'cyber/glitch.svg',
+    'cyber/synth.svg',
   ];
 
   /// 生成指定数量的机器人玩家（保证多次增量添加时 ID 与名称均不冲突）

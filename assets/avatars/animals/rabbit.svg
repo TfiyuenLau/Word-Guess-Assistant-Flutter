@@ -1,20 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#581c87" stroke="#e879f9" stroke-width="4"/>
-  <!-- 长兔耳 -->
-  <ellipse cx="36" cy="24" rx="7" ry="20" fill="#f8fafc"/>
-  <ellipse cx="36" cy="24" rx="4" ry="14" fill="#f472b6"/>
-  <ellipse cx="64" cy="24" rx="7" ry="20" fill="#f8fafc"/>
-  <ellipse cx="64" cy="24" rx="4" ry="14" fill="#f472b6"/>
-  <!-- 圆脸 -->
-  <circle cx="50" cy="60" r="26" fill="#f8fafc"/>
-  <!-- 眼睛 -->
-  <circle cx="40" cy="56" r="3.5" fill="#db2777"/>
-  <circle cx="60" cy="56" r="3.5" fill="#db2777"/>
-  <circle cx="41" cy="54.5" r="1.5" fill="#ffffff"/>
-  <circle cx="61" cy="54.5" r="1.5" fill="#ffffff"/>
-  <!-- 三瓣嘴与红脸蛋 -->
-  <circle cx="30" cy="64" r="5" fill="#fbcfe8"/>
-  <circle cx="70" cy="64" r="5" fill="#fbcfe8"/>
-  <path d="M46 64 Q50 67 54 64" stroke="#db2777" stroke-width="2" fill="none"/>
-</svg>
+  <defs>
+    <linearGradient id="rab_bg" x1="15" y1="8" x2="86" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="55%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <radialGradient id="rab_glow" cx="50" cy="48" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE7F3" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rab_fur" x1="24" y1="24" x2="76" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="rab_pink" x1="32" y1="14" x2="68" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBCFE8"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <clipPath id="rab_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#rab_clip)">
+    <rect width="100" height="100" fill="url(#rab_bg)"/>
+    <circle cx="50" cy="48" r="42" fill="url(#rab_glow)"/>
+    <!-- Floating Sparkles -->
+    <path d="M18 28 L19.2 31 L22 32 L19.2 33 L18 36 L16.8 33 L14 32 L16.8 31 Z" fill="#FFFFFF" fill-opacity="0.7"/>
+    <circle cx="84" cy="34" r="1.8" fill="#FCE7F3" fill-opacity="0.75"/>
+
+    <!-- Plush Shoulders & Bow Tie -->
+    <path d="M22 100 C25 81 35 76 50 76 C65 76 75 81 78 100 Z" fill="url(#rab_fur)"/>
+    <!-- Periwinkle Ribbon Bow -->
+    <path d="M50 83 L36 77 L38 89 Z" fill="#6366F1"/>
+    <path d="M50 83 L64 77 L62 89 Z" fill="#6366F1"/>
+    <circle cx="50" cy="83" r="3.6" fill="#818CF8"/>
+
+    <!-- Left Tall Perked Ear -->
+    <ellipse cx="37" cy="24" rx="7.5" ry="18" transform="rotate(-10 37 24)" fill="url(#rab_fur)"/>
+    <ellipse cx="37.2" cy="25" rx="3.8" ry="12" transform="rotate(-10 37.2 25)" fill="url(#rab_pink)"/>
+
+    <!-- Right Playfully Bent Ear -->
+    <ellipse cx="63" cy="26" rx="7.5" ry="17" transform="rotate(14 63 26)" fill="url(#rab_fur)"/>
+    <ellipse cx="62.8" cy="27" rx="3.8" ry="11" transform="rotate(14 62.8 27)" fill="url(#rab_pink)"/>
+
+    <!-- Soft Round Rabbit Head -->
+    <ellipse cx="50" cy="56" rx="26.5" ry="23.5" fill="url(#rab_fur)"/>
+    <!-- Fluffy Forehead Tuft -->
+    <path d="M45 33 Q50 28 55 33 Q50 37 45 33 Z" fill="#FFFFFF"/>
+
+    <!-- Rosy Cheeks -->
+    <ellipse cx="30.5" cy="61" rx="5" ry="3" fill="#FDA4AF" fill-opacity="0.5"/>
+    <ellipse cx="69.5" cy="61" rx="5" ry="3" fill="#FDA4AF" fill-opacity="0.5"/>
+
+    <!-- Big Sparkling Coral-Ruby Eyes -->
+    <ellipse cx="38.5" cy="54.5" rx="4.6" ry="5.4" fill="#312E81"/>
+    <ellipse cx="61.5" cy="54.5" rx="4.6" ry="5.4" fill="#312E81"/>
+    <circle cx="38.8" cy="55.6" r="2.6" fill="#F43F5E"/>
+    <circle cx="61.2" cy="55.6" r="2.6" fill="#F43F5E"/>
+    <circle cx="36.9" cy="52.4" r="1.8" fill="#FFFFFF"/>
+    <circle cx="59.9" cy="52.4" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.3" cy="56.8" r="0.9" fill="#FFFFFF"/>
+    <circle cx="63.3" cy="56.8" r="0.9" fill="#FFFFFF"/>
+
+    <!-- Tiny Pink Y-Nose & Happy Smile -->
+    <path d="M47.2 61.5 C47.2 60 52.8 60 52.8 61.5 C52.8 63 51 64.5 50 64.5 C49 64.5 47.2 63 47.2 61.5 Z" fill="#FB7185"/>
+    <path d="M45 67.5 Q47.5 69.5 50 66.5 Q52.5 69.5 55 67.5" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#FBCFE8" stroke-width="2.5" stroke-opacity="0.85"/>
+</svg>

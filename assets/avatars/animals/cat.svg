@@ -1,23 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#431407" stroke="#fb923c" stroke-width="4"/>
-  <!-- 猫耳朵 -->
-  <polygon points="26,42 18,18 42,28" fill="#ea580c"/>
-  <polygon points="27,38 22,23 38,29" fill="#fed7aa"/>
-  <polygon points="74,42 82,18 58,28" fill="#ea580c"/>
-  <polygon points="73,38 78,23 62,29" fill="#fed7aa"/>
-  <!-- 脸部 -->
-  <ellipse cx="50" cy="56" rx="30" ry="26" fill="#fb923c"/>
-  <!-- 眼睛 -->
-  <ellipse cx="38" cy="52" rx="4" ry="6" fill="#1e293b"/>
-  <ellipse cx="62" cy="52" rx="4" ry="6" fill="#1e293b"/>
-  <circle cx="39" cy="50" r="1.5" fill="#ffffff"/>
-  <circle cx="63" cy="50" r="1.5" fill="#ffffff"/>
-  <!-- 鼻子嘴巴胡须 -->
-  <polygon points="50,60 46,56 54,56" fill="#be185d"/>
-  <path d="M46 62 Q50 66 54 62" stroke="#431407" stroke-width="2" fill="none"/>
-  <line x1="20" y1="56" x2="34" y2="58" stroke="#fdba74" stroke-width="2"/>
-  <line x1="20" y1="64" x2="34" y2="62" stroke="#fdba74" stroke-width="2"/>
-  <line x1="80" y1="56" x2="66" y2="58" stroke="#fdba74" stroke-width="2"/>
-  <line x1="80" y1="64" x2="66" y2="62" stroke="#fdba74" stroke-width="2"/>
-</svg>
+  <defs>
+    <linearGradient id="cat_bg" x1="15" y1="8" x2="86" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="55%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <radialGradient id="cat_moon_glow" cx="76" cy="22" r="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cat_fur" x1="22" y1="22" x2="78" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="cat_eye" x1="34" y1="45" x2="42" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="55%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+    <clipPath id="cat_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#cat_clip)">
+    <rect width="100" height="100" fill="url(#cat_bg)"/>
+    <circle cx="76" cy="22" r="24" fill="url(#cat_moon_glow)"/>
+    <!-- Moonlight Crescent & Stars -->
+    <path d="M77 12 C71 13 68 18 69 24 C70 29 75 32 80 31 C75 30 73 26 73 21 C73 17 75 14 77 12 Z" fill="#FDE68A" fill-opacity="0.75"/>
+    <circle cx="22" cy="21" r="1.4" fill="#E0E7FF" fill-opacity="0.7"/>
+    <circle cx="28" cy="15" r="1" fill="#FDE68A" fill-opacity="0.7"/>
+
+    <!-- Sleek Cat Body & Collar -->
+    <path d="M22 100 C25 79 34 73 50 73 C66 73 75 79 78 100 Z" fill="#1E293B"/>
+    <path d="M39 76 Q50 92 61 76 Z" fill="#334155"/>
+    <!-- Crimson Collar & Golden Bell -->
+    <path d="M31 74 Q50 82 69 74 L70 80 Q50 88 30 80 Z" fill="#E11D48"/>
+    <circle cx="50" cy="85" r="5.5" fill="#FBBF24" stroke="#B45309" stroke-width="1.2"/>
+    <path d="M46 86 H54" stroke="#92400E" stroke-width="1.2"/>
+    <circle cx="50" cy="86.5" r="1.1" fill="#78350F"/>
+    <circle cx="48.5" cy="83" r="1.3" fill="#FEF9C3"/>
+
+    <!-- Tall Alert Cat Ears -->
+    <path d="M24 44 L20 15 L43 29 Z" fill="url(#cat_fur)"/>
+    <path d="M26 40 L24 22 L38 31 Z" fill="#FDA4AF"/>
+    <path d="M76 44 L80 15 L57 29 Z" fill="url(#cat_fur)"/>
+    <path d="M74 40 L76 22 L62 31 Z" fill="#FDA4AF"/>
+
+    <!-- Plush Round Cat Head -->
+    <ellipse cx="50" cy="52" rx="28" ry="24.5" fill="url(#cat_fur)"/>
+    <!-- Subtle Forehead Sheen -->
+    <path d="M36 33 Q50 28 64 33" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45"/>
+    <!-- Forehead Moon/Diamond Accent -->
+    <path d="M50 35 L52 38.5 L50 42 L48 38.5 Z" fill="#818CF8" fill-opacity="0.6"/>
+
+    <!-- Luminous Cat Eyes -->
+    <ellipse cx="38" cy="51.5" rx="6.2" ry="6.6" fill="url(#cat_eye)"/>
+    <ellipse cx="62" cy="51.5" rx="6.2" ry="6.6" fill="url(#cat_eye)"/>
+    <ellipse cx="38.2" cy="51.5" rx="2.3" ry="5" fill="#0F172A"/>
+    <ellipse cx="61.8" cy="51.5" rx="2.3" ry="5" fill="#0F172A"/>
+    <circle cx="35.8" cy="48.8" r="2" fill="#FFFFFF"/>
+    <circle cx="59.8" cy="48.8" r="2" fill="#FFFFFF"/>
+    <circle cx="40.3" cy="54.2" r="1" fill="#FFFFFF" fill-opacity="0.7"/>
+    <circle cx="64.3" cy="54.2" r="1" fill="#FFFFFF" fill-opacity="0.7"/>
+
+    <!-- Cute Pink Nose & Cat Mouth -->
+    <path d="M47 59.5 L53 59.5 L50 62.8 Z" fill="#FB7185"/>
+    <path d="M44 65 Q47 67.5 50 64 Q53 67.5 56 65" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Delicate Whiskers -->
+    <path d="M26 57 L14 55 M26 61 L15 62 M27 65 L18 68" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M74 57 L86 55 M74 61 L85 62 M73 65 L82 68" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#A5B4FC" stroke-width="2.5" stroke-opacity="0.8"/>
+</svg>

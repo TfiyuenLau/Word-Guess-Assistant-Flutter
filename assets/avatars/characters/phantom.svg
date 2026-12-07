@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="pha_bg" x1="15" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="50%" stop-color="#3B0764"/>
+      <stop offset="100%" stop-color="#0F0718"/>
+    </linearGradient>
+    <radialGradient id="pha_glow" cx="50" cy="44" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#881337" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pha_hat" x1="28" y1="8" x2="72" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="pha_suit" x1="20" y1="70" x2="80" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="pha_mask" x1="30" y1="44" x2="70" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <clipPath id="pha_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#pha_clip)">
+    <rect width="100" height="100" fill="url(#pha_bg)"/>
+    <circle cx="50" cy="44" r="44" fill="url(#pha_glow)"/>
+    <!-- Subtle Playing Card Diamond Glints -->
+    <path d="M19 28 L22 23 L25 28 L22 33 Z" fill="#FDA4AF" fill-opacity="0.45"/>
+    <path d="M77 24 L79.5 20 L82 24 L79.5 28 Z" fill="#FDE68A" fill-opacity="0.5"/>
+
+    <!-- Tuxedo & Cape Shoulders -->
+    <path d="M12 100 C16 77 28 70 50 70 C72 70 84 77 88 100 Z" fill="url(#pha_suit)"/>
+    <!-- Crisp White Cravat -->
+    <path d="M40 71 L50 89 L60 71 Z" fill="#F8FAFC"/>
+    <path d="M46 73 L54 73 L52 84 L50 87 L48 84 Z" fill="#E2E8F0"/>
+    <circle cx="50" cy="76.5" r="2.6" fill="#E11D48" stroke="#FDE047" stroke-width="1"/>
+    <!-- Sharp Satin Lapels -->
+    <path d="M31 71 L45 89 L35 96 L24 79 Z" fill="#334155"/>
+    <path d="M69 71 L55 89 L65 96 L76 79 Z" fill="#334155"/>
+    <!-- Crimson Rose Lapel Pin -->
+    <circle cx="34" cy="83" r="3.4" fill="#F43F5E"/>
+    <circle cx="34" cy="83" r="1.5" fill="#9F1239"/>
+
+    <!-- Neck -->
+    <rect x="44.5" y="62" width="11" height="11" rx="4.5" fill="#E8B899"/>
+
+    <!-- Face -->
+    <path d="M32 43 C32 33 68 33 68 43 V53 C68 63 59 69 50 69 C41 69 32 63 32 53 Z" fill="#FFE8D6"/>
+    <!-- Sleek Hair Sides -->
+    <path d="M31 44 C30 37 33 34 37 37 L35 50 Z" fill="#1E293B"/>
+    <path d="M69 44 C70 37 67 34 63 37 L65 50 Z" fill="#1E293B"/>
+
+    <!-- Winged Porcelain Masquerade Mask -->
+    <path d="M27 44 L44 47 L50 51 L56 47 L73 44 L69 55 C64 58 56 57 50 54 C44 57 36 58 31 55 Z" fill="url(#pha_mask)"/>
+    <path d="M30 46 L42 48.5 M70 46 L58 48.5" stroke="#CBD5E1" stroke-width="1"/>
+
+    <!-- Gleaming Eyes through Mask -->
+    <path d="M35.5 51 Q40.5 48.5 45 51.5 Q40.5 54 35.5 51 Z" fill="#0F172A"/>
+    <path d="M64.5 51 Q59.5 48.5 55 51.5 Q59.5 54 64.5 51 Z" fill="#0F172A"/>
+    <circle cx="40.5" cy="51.2" r="1.8" fill="#FBBF24"/>
+    <circle cx="39.9" cy="50.6" r="0.7" fill="#FFFFFF"/>
+    <circle cx="59.5" cy="51.2" r="1.8" fill="#FBBF24"/>
+    <circle cx="58.9" cy="50.6" r="0.7" fill="#FFFFFF"/>
+
+    <!-- Mischievous Phantom Smirk -->
+    <path d="M44 61.5 Q50.5 64.5 56.5 60" stroke="#9F1239" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Silk Top Hat with Tilted Brim -->
+    <g transform="rotate(-5 50 34)">
+      <ellipse cx="50" cy="38" rx="33" ry="6.5" fill="#0F172A"/>
+      <path d="M32 37 L35 12 Q50 10 65 12 L68 37 Z" fill="url(#pha_hat)"/>
+      <path d="M37 15 L39 34" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45"/>
+      <!-- Crimson Silk Ribbon -->
+      <path d="M32.4 31 Q50 34 67.6 31 L68 36.5 Q50 39.5 32 36.5 Z" fill="#E11D48"/>
+      <rect x="46" y="31.5" width="8" height="5" rx="1" fill="#FBBF24"/>
+    </g>
+
+    <!-- Calling Card Corner Peek -->
+    <g transform="rotate(14 78 79)">
+      <rect x="70" y="70" width="16" height="21" rx="2.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <path d="M78 75 L81.5 80.5 L78 86 L74.5 80.5 Z" fill="#E11D48"/>
+    </g>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#FB7185" stroke-width="2.5" stroke-opacity="0.8"/>
+</svg>

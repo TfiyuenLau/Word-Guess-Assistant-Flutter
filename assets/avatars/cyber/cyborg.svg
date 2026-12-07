@@ -1,19 +1,82 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#18181b" stroke="#a1a1aa" stroke-width="4"/>
-  <!-- 左半人脸 (肉体) -->
-  <path d="M50 24 C35 24 30 35 30 50 C30 65 38 72 50 74 Z" fill="#fed7aa"/>
-  <!-- 右半人脸 (机械金属) -->
-  <path d="M50 24 C65 24 70 35 70 50 C70 65 62 72 50 74 Z" fill="#71717a"/>
-  <!-- 左眼 (正常) -->
-  <circle cx="42" cy="48" r="3" fill="#18181b"/>
-  <!-- 右眼 (赛博发光红眼) -->
-  <circle cx="58" cy="48" r="4.5" fill="#ef4444"/>
-  <circle cx="58" cy="48" r="2" fill="#fecaca"/>
-  <!-- 机械接缝线条与金属孔 -->
-  <line x1="50" y1="24" x2="50" y2="74" stroke="#dc2626" stroke-width="2"/>
-  <line x1="54" y1="36" x2="66" y2="36" stroke="#27272a" stroke-width="2"/>
-  <line x1="54" y1="60" x2="64" y2="60" stroke="#27272a" stroke-width="2"/>
-  <circle cx="64" cy="40" r="1.5" fill="#e4e4e7"/>
-  <circle cx="62" cy="65" r="1.5" fill="#e4e4e7"/>
-</svg>
+  <defs>
+    <linearGradient id="cyb_bg" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="55%" stop-color="#1F122B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="cyb_eye_glow" cx="60" cy="49" r="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#F97316" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cyb_metal" x1="50" y1="26" x2="72" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="cyb_skin" x1="30" y1="32" x2="54" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE3CC"/>
+      <stop offset="100%" stop-color="#E2A980"/>
+    </linearGradient>
+    <linearGradient id="cyb_armor" x1="18" y1="70" x2="82" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <clipPath id="cyb_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#cyb_clip)">
+    <rect width="100" height="100" fill="url(#cyb_bg)"/>
+    <!-- Subtle Hex Tech Accent -->
+    <path d="M74 16 L84 22 V34 L74 40 L64 34 V22 Z" stroke="#F97316" stroke-width="1" stroke-opacity="0.25"/>
+    <path d="M20 56 L28 61 V71 L20 76 L12 71 V61 Z" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.2"/>
+
+    <!-- Armored Cybernetic Shoulders -->
+    <path d="M12 100 C16 77 29 70 50 70 C71 70 84 77 88 100 Z" fill="url(#cyb_armor)"/>
+    <path d="M35 72 L50 86 L65 72 L62 100 L38 100 Z" fill="#1E293B"/>
+    <path d="M56 76 L74 84 M58 84 L78 92" stroke="#F97316" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>
+    <circle cx="50" cy="87" r="4" fill="#0F172A" stroke="#FB923C" stroke-width="1.6"/>
+    <circle cx="50" cy="87" r="1.6" fill="#FDE047"/>
+
+    <!-- Cybernetic Neck -->
+    <rect x="43.5" y="61" width="13" height="12" rx="4" fill="#475569"/>
+    <path d="M51 62 V72 M54 63 V71" stroke="#94A3B8" stroke-width="1.2"/>
+
+    <!-- Organic Left Face Half -->
+    <path d="M31 41 C31 28 69 28 69 41 V52 C69 62 60 69 50 69 C40 69 31 62 31 52 Z" fill="url(#cyb_skin)"/>
+
+    <!-- Chrome Titanium Right Face Implant -->
+    <path d="M51 30 C63 30 69 35 69 42 V53 C69 62 61 69 51 69 L49 58 L52 47 Z" fill="url(#cyb_metal)"/>
+    <!-- Precision Seam Lines -->
+    <path d="M51 30 L52 47 L49 58 L51 69" stroke="#334155" stroke-width="1.4"/>
+    <path d="M54 57 H67 M56 62 H64" stroke="#334155" stroke-width="1.1"/>
+    <circle cx="65" cy="40" r="1.2" fill="#334155"/>
+    <circle cx="64" cy="60" r="1.1" fill="#F97316"/>
+
+    <!-- Asymmetric Cyber Hair -->
+    <path d="M28 45 C27 25 36 16 52 17 C60 17 65 21 67 27 C58 25 50 28 44 33 L47 26 C38 28 32 34 28 45 Z" fill="#1E293B"/>
+    <path d="M35 23 Q45 19 56 22" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.6"/>
+
+    <!-- Organic Left Eye -->
+    <path d="M35 45.5 Q40 43.5 45 45.5" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="40.5" cy="49.5" rx="3.4" ry="2.8" fill="#FFFFFF"/>
+    <circle cx="40.8" cy="49.5" r="2" fill="#0EA5E9"/>
+    <circle cx="40.8" cy="49.5" r="0.9" fill="#0F172A"/>
+    <circle cx="40" cy="48.8" r="0.8" fill="#FFFFFF"/>
+
+    <!-- Glowing Optical Cybernetic Right Eye -->
+    <circle cx="60" cy="49.5" r="12" fill="url(#cyb_eye_glow)"/>
+    <circle cx="60" cy="49.5" r="6.2" fill="#0F172A" stroke="#64748B" stroke-width="1.4"/>
+    <circle cx="60" cy="49.5" r="4" fill="#F97316"/>
+    <circle cx="60" cy="49.5" r="2" fill="#FEF08A"/>
+    <circle cx="58.7" cy="48.2" r="0.9" fill="#FFFFFF"/>
+
+    <!-- Mouth -->
+    <path d="M44 61.5 Q49 63 54 61.5" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#FB923C" stroke-width="2.5" stroke-opacity="0.85"/>
+</svg>

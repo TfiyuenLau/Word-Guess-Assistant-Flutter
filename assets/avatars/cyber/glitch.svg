@@ -1,15 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <circle cx="50" cy="50" r="48" fill="#030712" stroke="#6366f1" stroke-width="4"/>
-  <!-- 故障偏移头像底座 (青色偏移) -->
-  <circle cx="47" cy="49" r="24" fill="none" stroke="#06b6d4" stroke-width="2"/>
-  <!-- 故障偏移头像底座 (洋红偏移) -->
-  <circle cx="53" cy="51" r="24" fill="none" stroke="#f43f5e" stroke-width="2"/>
-  <!-- 主体剪影 -->
-  <circle cx="50" cy="50" r="24" fill="#1f2937"/>
-  <!-- 故障撕裂条带 -->
-  <rect x="22" y="38" width="30" height="4" fill="#06b6d4"/>
-  <rect x="48" y="44" width="32" height="4" fill="#f43f5e"/>
-  <rect x="28" y="56" width="36" height="5" fill="#e0e7ff"/>
-  <rect x="58" y="62" width="20" height="3" fill="#a855f7"/>
-</svg>
+  <defs>
+    <linearGradient id="gli_bg" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="gli_mask" x1="30" y1="24" x2="70" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <clipPath id="gli_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
 
+  <g clip-path="url(#gli_clip)">
+    <rect width="100" height="100" fill="url(#gli_bg)"/>
+
+    <!-- Geometric Glitch Scan Bars -->
+    <rect x="8" y="22" width="24" height="3.2" fill="#00F0FF" fill-opacity="0.45"/>
+    <rect x="70" y="18" width="22" height="2.8" fill="#FF2A85" fill-opacity="0.5"/>
+    <rect x="6" y="64" width="18" height="3.6" fill="#FF2A85" fill-opacity="0.4"/>
+    <rect x="76" y="58" width="20" height="3.2" fill="#00F0FF" fill-opacity="0.45"/>
+    <rect x="66" y="84" width="26" height="3" fill="#A855F7" fill-opacity="0.45"/>
+
+    <!-- Shoulders Chromatic Offset Layers -->
+    <path d="M12 100 L28 74 H70 L86 100 Z" fill="#00F0FF" fill-opacity="0.45" transform="translate(-3.5 0)"/>
+    <path d="M12 100 L28 74 H70 L86 100 Z" fill="#FF2A85" fill-opacity="0.45" transform="translate(3.5 0)"/>
+    <path d="M13 100 L29 74 H71 L87 100 Z" fill="#1E293B"/>
+    <path d="M36 74 L50 88 L64 74" stroke="#38BDF8" stroke-width="2"/>
+
+    <!-- RGB Chromatic Split Head Silhouette -->
+    <path d="M30 34 L38 22 H62 L70 34 V56 L58 70 H42 L30 56 Z" fill="#00F0FF" fill-opacity="0.7" transform="translate(-4.5 -1)"/>
+    <path d="M30 34 L38 22 H62 L70 34 V56 L58 70 H42 L30 56 Z" fill="#FF2A85" fill-opacity="0.7" transform="translate(4.5 1)"/>
+
+    <!-- Core Angular Cyber Mask -->
+    <path d="M30 34 L38 22 H62 L70 34 V56 L58 70 H42 L30 56 Z" fill="url(#gli_mask)"/>
+    <!-- Horizontal Slice Shift Band -->
+    <rect x="26" y="42" width="48" height="12" fill="#0F172A"/>
+    <rect x="23" y="44" width="14" height="3" fill="#00F0FF"/>
+    <rect x="64" y="50" width="15" height="3" fill="#FF2A85"/>
+
+    <!-- Digital Glitch Visor Eyes -->
+    <rect x="35" y="44.5" width="10" height="7" rx="1.2" fill="#00F0FF"/>
+    <rect x="55" y="44.5" width="10" height="7" rx="1.2" fill="#FF2A85"/>
+    <rect x="37" y="46.5" width="4" height="2.4" fill="#FFFFFF"/>
+    <rect x="57" y="46.5" width="4" height="2.4" fill="#FFFFFF"/>
+
+    <!-- Geometric Mouth Glitch Waveform -->
+    <path d="M40 61 H45 L47.5 58.5 L50.5 63.5 L53 60 H60" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Floating Digital Shards -->
+    <rect x="19" y="34" width="5" height="5" fill="#00F0FF"/>
+    <rect x="78" y="37" width="4.5" height="4.5" fill="#FF2A85"/>
+    <rect x="24" y="78" width="4" height="4" fill="#A855F7"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#00F0FF" stroke-width="2.5" stroke-opacity="0.8"/>
+</svg>

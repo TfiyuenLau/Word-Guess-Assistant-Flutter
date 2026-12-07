@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../controllers/game_controller.dart';
 import '../modals/avatar_picker_dialog.dart';
 import '../modals/rule_dialog.dart';
@@ -120,9 +121,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          '猜词助手',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SvgPicture.asset(
+                'assets/logo/app_logo.svg',
+                width: 30,
+                height: 30,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              '猜词助手',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+            ),
+          ],
         ),
         actions: [
           IconButton(

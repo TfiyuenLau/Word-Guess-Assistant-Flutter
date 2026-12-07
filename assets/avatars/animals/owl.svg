@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="owl_bg" x1="15" y1="8" x2="85" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="55%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="owl_moon" cx="24" cy="24" r="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="owl_plumage" x1="22" y1="20" x2="78" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B45309"/>
+      <stop offset="55%" stop-color="#78350F"/>
+      <stop offset="100%" stop-color="#451A03"/>
+    </linearGradient>
+    <linearGradient id="owl_disc" x1="28" y1="36" x2="72" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="owl_eye" x1="34" y1="42" x2="44" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="owl_clip">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#owl_clip)">
+    <rect width="100" height="100" fill="url(#owl_bg)"/>
+    <circle cx="24" cy="24" r="24" fill="url(#owl_moon)"/>
+    <circle cx="23" cy="22" r="7" fill="#FEF3C7" fill-opacity="0.8"/>
+    <circle cx="26" cy="20" r="6" fill="#1E3377"/>
+    <circle cx="79" cy="20" r="1.4" fill="#FDE68A" fill-opacity="0.8"/>
+    <circle cx="84" cy="30" r="1" fill="#BAE6FD" fill-opacity="0.7"/>
+
+    <!-- Owl Body & Scalloped Chest Feathers -->
+    <path d="M18 100 C20 74 32 66 50 66 C68 66 80 74 82 100 Z" fill="url(#owl_plumage)"/>
+    <path d="M31 74 C36 69 64 69 69 74 L72 100 L28 100 Z" fill="#FEF3C7"/>
+    <!-- Feather Pattern Marks -->
+    <path d="M38 78 Q42 82 46 78 M54 78 Q58 82 62 78 M46 84 Q50 88 54 84 M36 89 Q40 93 44 89 M56 89 Q60 93 64 89" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.65"/>
+
+    <!-- Prominent Ear Tufts -->
+    <path d="M24 38 L17 17 L41 28 Z" fill="url(#owl_plumage)"/>
+    <path d="M76 38 L83 17 L59 28 Z" fill="url(#owl_plumage)"/>
+    <path d="M25 34 L22 22 L35 29 Z" fill="#D97706"/>
+    <path d="M75 34 L78 22 L65 29 Z" fill="#D97706"/>
+
+    <!-- Owl Head -->
+    <ellipse cx="50" cy="49" rx="28" ry="24.5" fill="url(#owl_plumage)"/>
+
+    <!-- Heart-Shaped Cream Facial Disc -->
+    <path d="M50 38 C43 32 27 35 27 49 C27 62 39 68 50 69 C61 68 73 62 73 49 C73 35 57 32 50 38 Z" fill="url(#owl_disc)"/>
+    <!-- Subtle Brow Feathers -->
+    <path d="M25 36 L48 44 M75 36 L52 44" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Big Wise Golden-Amber Eyes -->
+    <circle cx="38.5" cy="49.5" r="7.5" fill="url(#owl_eye)" stroke="#78350F" stroke-width="1.4"/>
+    <circle cx="61.5" cy="49.5" r="7.5" fill="url(#owl_eye)" stroke="#78350F" stroke-width="1.4"/>
+    <circle cx="38.5" cy="49.5" r="4" fill="#0F172A"/>
+    <circle cx="61.5" cy="49.5" r="4" fill="#0F172A"/>
+    <circle cx="36.8" cy="47.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="59.8" cy="47.5" r="1.8" fill="#FFFFFF"/>
+    <circle cx="40.2" cy="51.4" r="0.9" fill="#FFFFFF" fill-opacity="0.75"/>
+    <circle cx="63.2" cy="51.4" r="0.9" fill="#FFFFFF" fill-opacity="0.75"/>
+
+    <!-- Scholarly Golden Monocle on Right Eye -->
+    <circle cx="61.5" cy="49.5" r="9.6" stroke="#FBBF24" stroke-width="1.8"/>
+    <path d="M71 52 Q75 63 72 78" stroke="#FBBF24" stroke-width="1.2" stroke-dasharray="2.2 2"/>
+
+    <!-- Sleek Golden Beak -->
+    <path d="M45.5 55.5 L54.5 55.5 L50 64.5 Z" fill="#F59E0B"/>
+    <path d="M47.5 56.5 L50 62 L52.5 56.5 Z" fill="#FDE047" fill-opacity="0.6"/>
+  </g>
+
+  <circle cx="50" cy="50" r="47.5" stroke="#FBBF24" stroke-width="2.5" stroke-opacity="0.8"/>
+</svg>
